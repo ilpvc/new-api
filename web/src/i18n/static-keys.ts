@@ -204,6 +204,13 @@ export const STATIC_I18N_KEYS = [
   'Rankings',
   'Docs',
   'About',
+  'Many models',
+  'One entry',
+  'One key. 40+ upstreams.',
+  'Calls, billing, and usage in one place.',
+  'Drag outer ring · Switch scene',
+  '40+ upstreams → 1 key',
+  'Integration code',
 
   // Sidebar views (drill-in workspaces)
   'System Settings',
