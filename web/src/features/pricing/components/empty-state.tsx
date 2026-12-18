@@ -32,14 +32,19 @@ export function EmptyState(props: EmptyStateProps) {
   const hasSearch = Boolean(props.searchQuery?.trim())
 
   return (
-    <div className='flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center'>
-      <Search className='text-muted-foreground/40 mb-3 size-10' />
+    <div className='border-border bg-card flex min-h-[360px] flex-col items-center justify-center border-2 border-dashed px-6 py-12 text-center shadow-[var(--pc-hard-shadow)]'>
+      <div className='relative mb-5 size-20' aria-hidden='true'>
+        <div className='border-border bg-primary absolute inset-2 border-2 shadow-[var(--pc-hard-shadow)]' />
+        <div className='border-border bg-background absolute inset-0 flex items-center justify-center border-2'>
+          <Search className='text-primary size-9' />
+        </div>
+      </div>
 
-      <h3 className='text-foreground mb-1 text-base font-semibold'>
+      <h3 className='pc-display text-foreground mb-2 text-2xl'>
         {t('No models found')}
       </h3>
 
-      <p className='text-muted-foreground mb-5 max-w-xs text-sm'>
+      <p className='text-muted-foreground mb-6 max-w-sm text-sm leading-relaxed'>
         {hasSearch
           ? t(
               'No results for "{{query}}". Try adjusting your search or filters.',

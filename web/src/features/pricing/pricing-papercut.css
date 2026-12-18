@@ -1,0 +1,84 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+.pricing-papercut [data-slot='tabs-list'] {
+  height: auto;
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  background: var(--secondary);
+  padding: 3px;
+}
+
+.pricing-papercut [data-slot='tabs-trigger'] {
+  min-height: 2.25rem;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+.pricing-papercut [data-slot='tabs-trigger'][data-active] {
+  border-color: var(--border);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+
+.pricing-papercut [data-slot='toggle-group'] {
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: 2px 3px 0 var(--pc-shadow-color);
+}
+
+.pricing-papercut [data-slot='toggle-group-item'] {
+  min-height: 2rem;
+  border-radius: 0;
+}
+
+.pricing-papercut [data-slot='toggle-group-item'][aria-pressed='true'],
+.pricing-papercut [data-slot='toggle-group-item'][data-pressed] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.pricing-papercut [data-slot='badge'] {
+  border-radius: 2px;
+}
+
+.pricing-papercut [data-slot='card'][data-pricing-card='true'] {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pricing-papercut [data-slot='card'][data-pricing-card='true']:hover {
+  box-shadow: var(--pc-hard-shadow-hover);
+  transform: translate(-2px, -2px);
+}
+
+.pricing-papercut [data-slot='card'][data-pricing-card='true']:active {
+  box-shadow: var(--pc-hard-shadow-active);
+  transform: translate(2px, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-papercut [data-slot='card'][data-pricing-card='true'] {
+    transition: none;
+  }
+}

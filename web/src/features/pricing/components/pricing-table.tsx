@@ -92,18 +92,22 @@ export function PricingTable(props: PricingTableProps) {
       <DataTableView
         table={table}
         isLoading={isLoading}
+        containerClassName='border-2 border-border bg-card shadow-[var(--pc-hard-shadow)]'
         emptyTitle={t('No Models Found')}
         emptyDescription={t('No models match your current filters.')}
         skeletonKeyPrefix='pricing-skeleton'
         applyHeaderSize
+        tableHeaderRowClassName='bg-secondary hover:bg-secondary'
         getColumnClassName={(_columnId, kind) =>
-          kind === 'header' ? 'text-muted-foreground font-medium' : undefined
+          kind === 'header'
+            ? 'text-muted-foreground font-mono text-[11px] font-bold tracking-[0.08em] uppercase'
+            : undefined
         }
         renderRow={(row: Row<PricingModel>) => (
           <DataTableRow
             key={row.id}
             row={row}
-            className='hover:bg-muted/30 cursor-pointer transition-colors'
+            className='hover:bg-accent/35 cursor-pointer transition-colors'
             onClick={() => handleRowClick(row.original)}
           />
         )}
