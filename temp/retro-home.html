@@ -1,0 +1,2778 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="New API 复古风首页设计稿：一屏式布局、统一 AI 接入与可调谐的复古桌面收音机。"
+    />
+    <title>New API · 复古首页设计稿</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #efdfb7;
+        --paper-light: #fff4d7;
+        --paper-deep: #dfc891;
+        --ink: #172521;
+        --ink-soft: rgba(23, 37, 33, 0.76);
+        --tomato: #a63d27;
+        --tomato-bright: #c25331;
+        --mustard: #dda32a;
+        --mustard-deep: #b87819;
+        --sea: #1d625a;
+        --sea-light: #4c8b79;
+        --line: 2px solid var(--ink);
+        --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC",
+          "STZhongsong", "SimSun", serif;
+        --font-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
+          sans-serif;
+        --font-mono: "Cascadia Mono", "IBM Plex Mono", "Courier New",
+          monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+        min-height: 100%;
+        background: var(--paper);
+      }
+
+      body {
+        position: relative;
+        min-width: 320px;
+        min-height: 100svh;
+        margin: 0;
+        overflow-x: hidden;
+        background:
+          radial-gradient(
+            circle at 14% 16%,
+            rgba(255, 255, 255, 0.58),
+            transparent 31%
+          ),
+          radial-gradient(
+            circle at 86% 82%,
+            rgba(166, 61, 39, 0.11),
+            transparent 28%
+          ),
+          var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        position: fixed;
+        z-index: 50;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+        content: "";
+        mix-blend-mode: multiply;
+        opacity: 0.08;
+        pointer-events: none;
+      }
+
+      body::after {
+        position: fixed;
+        z-index: 49;
+        inset: 0;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 3px,
+            rgba(23, 37, 33, 0.018) 4px
+          ),
+          radial-gradient(
+            ellipse at center,
+            transparent 56%,
+            rgba(77, 50, 24, 0.12) 115%
+          );
+        content: "";
+        pointer-events: none;
+      }
+
+      a,
+      button {
+        color: inherit;
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      [role="slider"]:focus-visible {
+        outline: 3px solid var(--sea);
+        outline-offset: 4px;
+      }
+
+      .site-shell {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        width: 100%;
+        min-height: 100svh;
+        flex-direction: column;
+      }
+
+      .site-header {
+        position: relative;
+        z-index: 20;
+        display: flex;
+        width: 100%;
+        height: 78px;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 28px;
+        border-bottom: var(--line);
+        padding: 0 clamp(22px, 4.2vw, 68px);
+        background: rgba(239, 223, 183, 0.88);
+        backdrop-filter: blur(12px);
+        animation: header-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .brand {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: var(--line);
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 3px 3px 0 var(--ink);
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      .brand:hover .brand-mark {
+        box-shadow: 5px 5px 0 var(--ink);
+        transform: translate(-2px, -2px) rotate(-4deg);
+      }
+
+      .brand-mark img {
+        display: block;
+        width: 29px;
+        height: 29px;
+        object-fit: contain;
+      }
+
+      .brand-name {
+        font-family: var(--font-mono);
+        font-size: 0.98rem;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .main-nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border: var(--line);
+        border-radius: 5px;
+        padding: 3px;
+        background: rgba(255, 244, 215, 0.68);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .nav-link {
+        position: relative;
+        display: inline-flex;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 2px;
+        padding: 0 20px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        letter-spacing: 0.035em;
+        text-decoration: none;
+        transition:
+          background-color 180ms ease,
+          transform 180ms ease;
+        white-space: nowrap;
+      }
+
+      .nav-link:hover {
+        background: var(--mustard);
+        transform: translateY(-1px);
+      }
+
+      .nav-link[aria-current="page"] {
+        background: var(--ink);
+        color: var(--paper-light);
+      }
+
+      .nav-link[aria-current="page"]::after {
+        position: absolute;
+        right: 7px;
+        bottom: 6px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--mustard);
+        content: "";
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .login-button {
+        display: inline-flex;
+        height: 48px;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: var(--line);
+        border-radius: 4px;
+        padding: 0 17px 0 15px;
+        background: var(--mustard);
+        box-shadow: 4px 4px 0 var(--ink);
+        color: var(--ink);
+        font-size: 0.88rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .login-button svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+      }
+
+      .login-button:hover {
+        background: var(--tomato);
+        box-shadow: 6px 6px 0 var(--ink);
+        color: var(--paper-light);
+        transform: translate(-2px, -2px);
+      }
+
+      .login-button:active {
+        box-shadow: 2px 2px 0 var(--ink);
+        transform: translate(2px, 2px);
+      }
+
+      .hero {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: 100%;
+        min-height: 0;
+        flex: 1 1 auto;
+        grid-template-columns: minmax(0, 1.05fr) minmax(430px, 0.95fr);
+        align-items: center;
+        gap: clamp(30px, 4.2vw, 76px);
+        overflow: hidden;
+        padding: clamp(20px, 3.2vh, 40px)
+          clamp(26px, 5.2vw, 86px);
+      }
+
+      .hero::before {
+        position: absolute;
+        z-index: -2;
+        top: -27vw;
+        right: -10vw;
+        width: min(66vw, 920px);
+        aspect-ratio: 1;
+        border: 2px solid rgba(23, 37, 33, 0.14);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 42px rgba(221, 163, 42, 0.09),
+          0 0 0 84px rgba(23, 37, 33, 0.035),
+          0 0 0 126px rgba(221, 163, 42, 0.07);
+        content: "";
+      }
+
+      .hero::after {
+        position: absolute;
+        z-index: -3;
+        bottom: -35vw;
+        left: -17vw;
+        width: min(58vw, 820px);
+        aspect-ratio: 1;
+        border: 2px solid rgba(29, 98, 90, 0.15);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 38px rgba(29, 98, 90, 0.045),
+          0 0 0 76px rgba(166, 61, 39, 0.045);
+        content: "";
+      }
+
+      .halftone {
+        position: absolute;
+        z-index: -1;
+        top: 6%;
+        right: 1.5%;
+        width: min(35vw, 470px);
+        height: min(48vh, 430px);
+        background-image: radial-gradient(
+          circle,
+          rgba(23, 37, 33, 0.28) 1.1px,
+          transparent 1.4px
+        );
+        background-size: 10px 10px;
+        mask-image: linear-gradient(
+          135deg,
+          transparent 4%,
+          #000 44%,
+          rgba(0, 0, 0, 0.2) 82%,
+          transparent 100%
+        );
+        opacity: 0.31;
+        pointer-events: none;
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        min-width: 0;
+        max-width: 760px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-copy > * {
+        animation: copy-enter 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: clamp(15px, 2.1vh, 23px);
+        border: var(--line);
+        border-radius: 3px;
+        padding: 7px 10px 6px;
+        background: var(--sea);
+        box-shadow: 3px 3px 0 var(--ink);
+        color: var(--paper-light);
+        font-family: var(--font-mono);
+        font-size: clamp(0.69rem, 0.8vw, 0.78rem);
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        line-height: 1;
+        animation-delay: 60ms;
+      }
+
+      .kicker-dot {
+        position: relative;
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--mustard);
+      }
+
+      .kicker-dot::after {
+        position: absolute;
+        inset: -5px;
+        border: 1px solid var(--mustard);
+        border-radius: 50%;
+        content: "";
+        animation: signal-ping 2.1s ease-out infinite;
+      }
+
+      .hero-title {
+        max-width: 7.4em;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(4.2rem, min(6.7vw, 10.2vh), 7.25rem);
+        font-weight: 900;
+        letter-spacing: -0.075em;
+        line-height: 0.95;
+        text-wrap: nowrap;
+        animation-delay: 120ms;
+      }
+
+      .hero-title .line {
+        display: block;
+      }
+
+      .hero-title .second {
+        position: relative;
+        z-index: 0;
+        display: inline-block;
+        color: var(--tomato);
+        text-shadow: 2px 2px 0 rgba(221, 163, 42, 0.72);
+      }
+
+      .hero-title .second::after {
+        position: absolute;
+        z-index: -1;
+        right: -0.03em;
+        bottom: 0.11em;
+        left: 0.02em;
+        height: 0.1em;
+        border-radius: 50%;
+        background: rgba(221, 163, 42, 0.48);
+        content: "";
+        transform: rotate(-1.1deg);
+      }
+
+      .hero-title .period {
+        color: var(--ink);
+      }
+
+      .hero-lede {
+        max-width: 34em;
+        margin: clamp(18px, 2.6vh, 28px) 0 0;
+        color: var(--ink-soft);
+        font-size: clamp(1rem, 1.17vw, 1.14rem);
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        line-height: 1.75;
+        text-wrap: pretty;
+        animation-delay: 190ms;
+      }
+
+      .hero-lede strong {
+        color: var(--ink);
+        font-weight: 900;
+      }
+
+      .assurance-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin: clamp(13px, 1.8vh, 20px) 0 0;
+        padding: 0;
+        color: var(--ink);
+        font-size: clamp(0.76rem, 0.86vw, 0.84rem);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        list-style: none;
+        animation-delay: 250ms;
+      }
+
+      .assurance-list li {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .assurance-list li:not(:last-child)::after {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--tomato-bright);
+        content: "";
+      }
+
+      .hero-actions {
+        display: flex;
+        width: min(100%, 430px);
+        align-items: center;
+        gap: 13px;
+        margin-top: clamp(22px, 3.2vh, 34px);
+        animation-delay: 310ms;
+      }
+
+      .action-button {
+        display: inline-flex;
+        height: 52px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        border: var(--line);
+        border-radius: 4px;
+        font-size: 0.94rem;
+        font-weight: 900;
+        letter-spacing: 0.035em;
+        text-decoration: none;
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          background-color 180ms ease;
+        white-space: nowrap;
+      }
+
+      .action-button.primary {
+        flex: 1.25 1 0;
+        padding: 0 15px 0 21px;
+        background: var(--tomato);
+        box-shadow: 5px 5px 0 var(--ink);
+        color: var(--paper-light);
+      }
+
+      .action-button.secondary {
+        flex: 0.9 1 0;
+        padding: 0 17px;
+        background: rgba(255, 244, 215, 0.62);
+        box-shadow: 4px 4px 0 rgba(23, 37, 33, 0.9);
+      }
+
+      .action-button:hover {
+        transform: translate(-2px, -2px);
+      }
+
+      .action-button.primary:hover {
+        background: #8f321f;
+        box-shadow: 7px 7px 0 var(--ink);
+      }
+
+      .action-button.secondary:hover {
+        background: var(--mustard);
+        box-shadow: 6px 6px 0 var(--ink);
+      }
+
+      .action-button:active {
+        box-shadow: 2px 2px 0 var(--ink);
+        transform: translate(3px, 3px);
+      }
+
+      .button-arrow {
+        display: grid;
+        width: 26px;
+        height: 26px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        transition: transform 200ms ease;
+      }
+
+      .action-button:hover .button-arrow {
+        transform: translateX(3px);
+      }
+
+      .button-arrow svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .hero-visual {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: center;
+        justify-self: stretch;
+        animation: visual-enter 860ms 150ms cubic-bezier(0.22, 1, 0.36, 1)
+          both;
+      }
+
+      .radio-case {
+        --needle-x: 42%;
+        --knob-angle: -20deg;
+        --vu-angle: 18deg;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        width: min(100%, 560px);
+        height: min(620px, calc(100svh - 164px));
+        min-height: 0;
+        flex-direction: column;
+        margin-left: auto;
+        overflow: hidden;
+        border: 3px solid var(--ink);
+        border-radius: 34px;
+        background:
+          repeating-linear-gradient(
+            88deg,
+            rgba(255, 255, 255, 0.045) 0 2px,
+            transparent 2px 9px,
+            rgba(23, 37, 33, 0.1) 11px 13px,
+            transparent 13px 24px
+          ),
+          linear-gradient(135deg, #9b5731 0%, #6b351f 47%, #a15c32 100%);
+        box-shadow:
+          11px 11px 0 var(--ink),
+          inset 0 0 0 8px #c17b45,
+          inset 0 0 0 11px rgba(23, 37, 33, 0.72),
+          inset 0 0 36px rgba(24, 12, 8, 0.34);
+        transform: rotate(0.3deg);
+      }
+
+      .radio-case::before {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        border-radius: inherit;
+        background:
+          radial-gradient(
+            ellipse at 28% 14%,
+            rgba(255, 224, 166, 0.2),
+            transparent 34%
+          ),
+          repeating-linear-gradient(
+            3deg,
+            transparent 0 8px,
+            rgba(23, 37, 33, 0.08) 9px 10px,
+            transparent 11px 18px
+          );
+        content: "";
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+      }
+
+      .radio-case::after {
+        position: absolute;
+        z-index: 8;
+        inset: 16px;
+        border: 1px solid rgba(255, 232, 184, 0.24);
+        border-radius: 23px;
+        content: "";
+        pointer-events: none;
+      }
+
+      .radio-header {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        height: 49px;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 7px 25px 0;
+        color: #f9e7b9;
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 800;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+      }
+
+      .receiver-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-shadow: 0 1px 0 rgba(23, 37, 33, 0.72);
+        white-space: nowrap;
+      }
+
+      .receiver-brand::before {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        flex: 0 0 auto;
+        border: 1.5px solid #f9e7b9;
+        border-radius: 50%;
+        background: var(--tomato-bright);
+        box-shadow: 0 0 0 3px rgba(194, 83, 49, 0.24);
+        content: "";
+      }
+
+      .radio-readout {
+        border: 1.5px solid rgba(255, 244, 216, 0.86);
+        border-radius: 3px;
+        padding: 5px 9px 4px;
+        background: var(--ink);
+        box-shadow: 2px 2px 0 rgba(23, 37, 33, 0.56);
+        color: var(--mustard);
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .receiver-shell {
+        position: relative;
+        z-index: 3;
+        min-height: 0;
+        flex: 1 1 auto;
+        padding: 0 19px 19px;
+      }
+
+      .receiver {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 24px;
+        padding: 11px;
+        background:
+          radial-gradient(
+            circle at 20% 12%,
+            rgba(255, 255, 255, 0.68),
+            transparent 34%
+          ),
+          var(--paper-light);
+        box-shadow:
+          inset 0 0 0 5px #d7ad57,
+          inset 0 0 0 7px var(--ink),
+          0 3px 0 rgba(23, 37, 33, 0.5);
+      }
+
+      .tuning-window {
+        position: relative;
+        display: flex;
+        height: clamp(92px, 14vh, 116px);
+        min-height: 0;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: 5px 6px 11px;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 9px;
+        padding: 9px 15px 8px;
+        background:
+          radial-gradient(
+            ellipse at 50% 0,
+            rgba(255, 197, 80, 0.25),
+            transparent 62%
+          ),
+          #173c3a;
+        box-shadow:
+          inset 0 0 18px rgba(0, 0, 0, 0.65),
+          0 0 0 3px #caa253;
+        color: #f7dda0;
+        transition:
+          box-shadow 180ms ease,
+          filter 180ms ease;
+      }
+
+      .tuning-window::before {
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent 0 3px,
+          rgba(255, 244, 205, 0.035) 4px
+        );
+        content: "";
+        pointer-events: none;
+      }
+
+      .radio-case.is-tuning .tuning-window,
+      .radio-case.is-scanning .tuning-window {
+        box-shadow:
+          inset 0 0 18px rgba(0, 0, 0, 0.56),
+          0 0 0 3px var(--tomato-bright),
+          0 0 22px rgba(194, 83, 49, 0.3);
+      }
+
+      .tuning-top,
+      .dial-info {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tuning-top {
+        font-family: var(--font-mono);
+        font-size: clamp(0.62rem, 0.72vw, 0.7rem);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      .tuning-lock {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #b7d3a7;
+        white-space: nowrap;
+      }
+
+      .tuning-lock i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #b8d768;
+        box-shadow: 0 0 7px rgba(184, 215, 104, 0.8);
+        animation: status-blink 1.9s ease-in-out infinite;
+      }
+
+      .tuning-lock.is-weak {
+        color: #f0c46f;
+      }
+
+      .tuning-lock.is-weak i {
+        background: var(--tomato-bright);
+        box-shadow: 0 0 7px rgba(194, 83, 49, 0.7);
+      }
+
+      .scale-track {
+        position: relative;
+        z-index: 1;
+        height: 34px;
+        margin: 4px 9px 0;
+      }
+
+      .scale-numbers {
+        display: flex;
+        justify-content: space-between;
+        color: #f8e6b0;
+        font-family: var(--font-mono);
+        font-size: clamp(0.54rem, 0.62vw, 0.61rem);
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .scale-ticks {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 17px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(247, 221, 160, 0.95) 0 1px,
+          transparent 1px 5.5%
+        );
+        mask-image: linear-gradient(
+          to bottom,
+          transparent 0,
+          #000 18%,
+          #000 100%
+        );
+      }
+
+      .scale-ticks::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: rgba(247, 221, 160, 0.78);
+        content: "";
+      }
+
+      .scale-needle {
+        position: absolute;
+        z-index: 2;
+        top: 2px;
+        bottom: 0;
+        left: var(--needle-x);
+        width: 3px;
+        border-radius: 2px;
+        background: #ef6a43;
+        box-shadow: 0 0 8px rgba(239, 106, 67, 0.68);
+        transform: translateX(-50%);
+        transition: left 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .scale-needle::before {
+        position: absolute;
+        top: -2px;
+        left: 50%;
+        width: 9px;
+        height: 9px;
+        border: 2px solid #173c3a;
+        border-radius: 50%;
+        background: var(--tomato-bright);
+        content: "";
+        transform: translateX(-50%);
+      }
+
+      .radio-case.is-tuning .scale-needle,
+      .radio-case.is-scanning .scale-needle {
+        transition: none;
+      }
+
+      .dial-info {
+        min-width: 0;
+        border-top: 1px solid rgba(247, 221, 160, 0.22);
+        padding-top: 6px;
+        font-family: var(--font-mono);
+        font-size: clamp(0.57rem, 0.68vw, 0.65rem);
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .mode-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #f7dda0;
+        white-space: nowrap;
+      }
+
+      .mode-label::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--mustard);
+        content: "";
+      }
+
+      .endpoint-label {
+        overflow: hidden;
+        color: #bcd7b1;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .receiver-main {
+        display: grid;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1.08fr) minmax(128px, 0.92fr);
+        align-items: center;
+        gap: clamp(11px, 1.7vw, 18px);
+        padding: 0 5px 11px;
+      }
+
+      .speaker-bay {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .speaker-grille {
+        position: relative;
+        display: grid;
+        width: min(100%, 226px);
+        aspect-ratio: 1;
+        place-items: center;
+        overflow: hidden;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle,
+            rgba(23, 37, 33, 0.92) 0 1.5px,
+            transparent 1.9px
+          )
+          0 0 / 11px 11px,
+          radial-gradient(
+            circle at 34% 28%,
+            #e5b56b,
+            #b7753a 54%,
+            #6a3a23 100%
+          );
+        box-shadow:
+          inset 0 0 0 7px #d2a154,
+          inset 0 0 0 9px var(--ink),
+          inset 0 0 28px rgba(24, 12, 8, 0.46),
+          5px 6px 0 rgba(23, 37, 33, 0.7);
+      }
+
+      .speaker-grille::before {
+        position: absolute;
+        inset: 13%;
+        border: 1px solid rgba(23, 37, 33, 0.62);
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          from 0deg,
+          rgba(23, 37, 33, 0.35) 0deg 4deg,
+          transparent 4deg 14deg
+        );
+        content: "";
+        mask-image: radial-gradient(
+          circle,
+          transparent 0 38%,
+          #000 39% 100%
+        );
+        animation: speaker-breathe 4.8s ease-in-out infinite;
+      }
+
+      .speaker-badge {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        width: 29%;
+        aspect-ratio: 1;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper-light);
+        box-shadow:
+          0 0 0 5px #b6753a,
+          0 0 0 7px var(--ink),
+          4px 5px 0 rgba(23, 37, 33, 0.64);
+      }
+
+      .speaker-badge img {
+        display: block;
+        width: 68%;
+        height: 68%;
+        object-fit: contain;
+      }
+
+      .control-bay {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(5px, 0.75vh, 8px);
+        border-left: 2px solid rgba(23, 37, 33, 0.24);
+        padding-left: clamp(8px, 1.2vw, 13px);
+      }
+
+      .meter {
+        position: relative;
+        width: 100%;
+        height: clamp(38px, 6vh, 56px);
+        flex: 0 0 auto;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 6px 6px 14px 14px;
+        background:
+          radial-gradient(
+            ellipse at 50% 100%,
+            rgba(221, 163, 42, 0.48),
+            transparent 62%
+          ),
+          linear-gradient(180deg, #e9bd72, #fff4cf);
+        box-shadow: inset 0 0 12px rgba(65, 38, 17, 0.28);
+      }
+
+      .meter-mark {
+        position: absolute;
+        z-index: 3;
+        top: 5px;
+        left: 7px;
+        font-family: var(--font-mono);
+        font-size: 0.58rem;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+      }
+
+      .meter-arc {
+        position: absolute;
+        right: 11%;
+        bottom: -42%;
+        left: 11%;
+        aspect-ratio: 2 / 1;
+        border: 1px solid rgba(23, 37, 33, 0.76);
+        border-radius: 50% 50% 0 0;
+      }
+
+      .meter-needle {
+        position: absolute;
+        z-index: 2;
+        bottom: 2px;
+        left: 50%;
+        width: 2px;
+        height: 80%;
+        border-radius: 2px;
+        background: var(--tomato);
+        box-shadow: 0 0 4px rgba(166, 61, 39, 0.35);
+        transform: rotate(var(--vu-angle));
+        transform-origin: 50% 100%;
+        transition: transform 180ms ease-out;
+      }
+
+      .meter-needle::after {
+        position: absolute;
+        right: -3px;
+        bottom: -4px;
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        background: var(--ink);
+        content: "";
+      }
+
+      .radio-case.is-tuning .meter-needle,
+      .radio-case.is-scanning .meter-needle {
+        transition: none;
+      }
+
+      .knob-zone {
+        display: flex;
+        min-height: 0;
+        flex: 0 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .knob-wrap {
+        position: relative;
+        display: grid;
+        width: clamp(82px, 12.8vh, 124px);
+        aspect-ratio: 1;
+        place-items: center;
+        padding: 9px;
+      }
+
+      .knob-wrap::before {
+        position: absolute;
+        inset: 2px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          from -4deg,
+          rgba(23, 37, 33, 0.74) 0deg 1.2deg,
+          transparent 1.2deg 15deg
+        );
+        content: "";
+        mask-image: radial-gradient(
+          circle,
+          transparent 0 72%,
+          #000 73% 80%,
+          transparent 81%
+        );
+      }
+
+      .tuning-knob {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        aspect-ratio: 1;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: #b96f3c;
+        box-shadow:
+          0 0 0 4px #d9a353,
+          0 0 0 6px var(--ink),
+          5px 6px 0 rgba(23, 37, 33, 0.72);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+
+      .tuning-knob:active,
+      .radio-case.is-tuning .tuning-knob {
+        cursor: grabbing;
+      }
+
+      .knob-rotor {
+        position: absolute;
+        inset: 9%;
+        display: grid;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          #242d29 0deg 7deg,
+          #62685e 7deg 14deg
+        );
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+        transform: rotate(var(--knob-angle));
+        transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .radio-case.is-tuning .knob-rotor,
+      .radio-case.is-scanning .knob-rotor {
+        transition: none;
+      }
+
+      .knob-pointer {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        width: 6px;
+        height: 29%;
+        border: 1px solid var(--ink);
+        border-radius: 3px;
+        background: var(--paper-light);
+        transform: translateX(-50%);
+      }
+
+      .knob-cap {
+        position: relative;
+        display: block;
+        width: 57%;
+        aspect-ratio: 1;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background:
+          radial-gradient(
+            circle,
+            transparent 0 18%,
+            rgba(23, 37, 33, 0.28) 19% 22%,
+            transparent 23%
+          ),
+          radial-gradient(
+            circle at 34% 27%,
+            #f5e7bd,
+            #c2ad71 64%,
+            #796845
+          );
+        box-shadow:
+          inset 0 0 0 3px rgba(255, 255, 255, 0.2),
+          2px 3px 0 rgba(23, 37, 33, 0.55);
+      }
+
+      .tuning-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--ink-soft);
+        font-size: clamp(0.58rem, 0.68vw, 0.64rem);
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+      }
+
+      .tuning-hint::before {
+        content: "↔";
+        font-family: var(--font-mono);
+        animation: hint-nudge 1.6s ease-in-out infinite;
+      }
+
+      .radio-case.has-interacted .tuning-hint {
+        opacity: 0;
+        transform: translateY(3px);
+      }
+
+      .preset-bank {
+        display: grid;
+        width: 100%;
+        flex: 0 0 auto;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(3px, 0.55vw, 6px);
+      }
+
+      .preset-key {
+        position: relative;
+        min-width: 0;
+        height: clamp(27px, 3.8vh, 34px);
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        padding: 0 2px;
+        background: var(--paper-light);
+        box-shadow: 0 4px 0 var(--ink);
+        cursor: pointer;
+        font-size: clamp(0.61rem, 0.7vw, 0.68rem);
+        font-weight: 900;
+        line-height: 1;
+        transition:
+          transform 120ms ease,
+          height 120ms ease,
+          background-color 120ms ease,
+          box-shadow 120ms ease;
+        white-space: nowrap;
+      }
+
+      .preset-key:hover {
+        background: var(--mustard);
+        transform: translateY(-1px);
+      }
+
+      .preset-key.is-active {
+        height: calc(clamp(27px, 3.8vh, 34px) - 4px);
+        background: var(--tomato);
+        box-shadow: 0 1px 0 var(--ink);
+        color: var(--paper-light);
+        transform: translateY(3px);
+      }
+
+      .signal-strip {
+        display: flex;
+        height: clamp(35px, 5vh, 42px);
+        min-height: 0;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 9px;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 5px;
+        padding: 0 10px;
+        background: var(--ink);
+        box-shadow: inset 0 0 0 1px rgba(255, 244, 215, 0.13);
+        color: var(--paper-light);
+        font-family: var(--font-mono);
+        font-size: clamp(0.6rem, 0.68vw, 0.66rem);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .signal-bars {
+        display: flex;
+        height: 18px;
+        flex: 0 0 auto;
+        align-items: flex-end;
+        gap: 3px;
+      }
+
+      .signal-bars span {
+        width: 4px;
+        min-height: 3px;
+        border-radius: 1px 1px 0 0;
+        background: var(--mustard);
+        transition: height 180ms ease-out;
+      }
+
+      .signal-copy {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .signal-proof {
+        margin-left: auto;
+        color: var(--mustard);
+        white-space: nowrap;
+      }
+
+      .mock-toast {
+        position: fixed;
+        z-index: 80;
+        right: 22px;
+        bottom: 22px;
+        border: var(--line);
+        border-radius: 4px;
+        padding: 11px 15px;
+        background: var(--ink);
+        box-shadow: 5px 5px 0 var(--tomato-bright);
+        color: var(--paper-light);
+        font-size: 0.82rem;
+        font-weight: 800;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+      }
+
+      .mock-toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes header-enter {
+        from {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+      }
+
+      @keyframes copy-enter {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+      }
+
+      @keyframes visual-enter {
+        from {
+          opacity: 0;
+          transform: translate(20px, 12px) rotate(1deg);
+        }
+      }
+
+      @keyframes signal-ping {
+        70%,
+        100% {
+          opacity: 0;
+          transform: scale(1.7);
+        }
+      }
+
+      @keyframes status-blink {
+        50% {
+          opacity: 0.34;
+        }
+      }
+
+      @keyframes hint-nudge {
+        50% {
+          transform: translateX(3px);
+        }
+      }
+
+      @keyframes speaker-breathe {
+        50% {
+          opacity: 0.68;
+          transform: scale(1.03);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .site-header {
+          height: 64px;
+          gap: 14px;
+          padding: 0 18px;
+        }
+
+        .brand {
+          gap: 9px;
+        }
+
+        .brand-mark {
+          width: 36px;
+          height: 36px;
+          box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .brand-mark img {
+          width: 25px;
+          height: 25px;
+        }
+
+        .brand-name {
+          font-size: 0.84rem;
+        }
+
+        .main-nav {
+          gap: 0;
+          padding: 2px;
+          box-shadow: 3px 3px 0 var(--ink);
+        }
+
+        .nav-link {
+          height: 34px;
+          padding: 0 11px;
+          font-size: 0.78rem;
+        }
+
+        .nav-link[aria-current="page"]::after {
+          right: 5px;
+          bottom: 4px;
+          width: 4px;
+          height: 4px;
+        }
+
+        .header-actions {
+          gap: 10px;
+        }
+
+        .login-button {
+          height: 42px;
+          gap: 7px;
+          padding: 0 13px 0 12px;
+          box-shadow: 3px 3px 0 var(--ink);
+          font-size: 0.78rem;
+        }
+
+        .login-button svg {
+          width: 15px;
+          height: 15px;
+        }
+
+        .login-button:hover {
+          box-shadow: 5px 5px 0 var(--ink);
+        }
+
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto auto;
+          align-content: center;
+          align-items: center;
+          gap: clamp(9px, 1.7vh, 18px);
+          padding: 10px 18px 14px;
+        }
+
+        .hero::before {
+          top: 28%;
+          right: -42vw;
+          width: 105vw;
+        }
+
+        .halftone {
+          top: 32%;
+          right: 1%;
+          width: 68vw;
+          height: 38vh;
+        }
+
+        .hero-copy {
+          align-items: center;
+          justify-self: center;
+          text-align: center;
+        }
+
+        .kicker {
+          margin-bottom: clamp(8px, 1.3vh, 13px);
+        }
+
+        .hero-title {
+          max-width: none;
+          font-size: clamp(3rem, 10.2vw, 4.55rem);
+          line-height: 0.92;
+          text-wrap: balance;
+        }
+
+        .hero-title .line {
+          display: inline;
+        }
+
+        .hero-title .second {
+          margin-left: 0.08em;
+        }
+
+        .hero-lede {
+          max-width: 34em;
+          margin-top: clamp(8px, 1.3vh, 13px);
+          font-size: clamp(0.88rem, 2.1vw, 1rem);
+          line-height: 1.62;
+        }
+
+        .assurance-list {
+          justify-content: center;
+          gap: 6px 10px;
+          margin-top: clamp(7px, 1.1vh, 12px);
+          font-size: 0.75rem;
+        }
+
+        .hero-actions {
+          justify-content: center;
+          gap: 10px;
+          margin-top: clamp(11px, 1.8vh, 18px);
+        }
+
+        .action-button {
+          height: 45px;
+          gap: 9px;
+          font-size: 0.82rem;
+        }
+
+        .button-arrow {
+          width: 23px;
+          height: 23px;
+        }
+
+        .hero-visual {
+          justify-self: stretch;
+        }
+
+        .radio-case {
+          width: min(100%, 520px);
+          height: clamp(282px, calc(100svh - 298px), 590px);
+          margin: 0 auto;
+          box-shadow:
+            7px 7px 0 var(--ink),
+            inset 0 0 0 7px #c17b45,
+            inset 0 0 0 9px rgba(23, 37, 33, 0.72);
+          transform: rotate(0.2deg);
+        }
+
+        .radio-header {
+          height: 35px;
+          padding: 4px 18px 0;
+          font-size: 0.63rem;
+        }
+
+        .radio-readout {
+          padding: 4px 7px 3px;
+        }
+
+        .receiver-shell {
+          padding: 0 11px 12px;
+        }
+
+        .receiver {
+          border-radius: 20px;
+          padding: 8px;
+          box-shadow:
+            inset 0 0 0 4px #d7ad57,
+            inset 0 0 0 6px var(--ink);
+        }
+
+        .tuning-window {
+          height: clamp(78px, 12.5vh, 104px);
+          margin: 3px 4px 8px;
+          border-radius: 7px;
+          padding: 7px 11px 6px;
+        }
+
+        .receiver-main {
+          grid-template-columns: minmax(0, 1.08fr) minmax(122px, 0.92fr);
+          gap: 9px;
+          padding: 0 2px 8px;
+        }
+
+        .speaker-grille {
+          width: min(100%, 200px);
+        }
+
+        .control-bay {
+          padding-left: 8px;
+        }
+
+        .knob-wrap {
+          width: clamp(76px, 12.5vh, 108px);
+        }
+
+        .signal-strip {
+          padding: 0 9px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .site-header {
+          height: 56px;
+          padding: 0 11px;
+        }
+
+        .brand {
+          gap: 7px;
+        }
+
+        .brand-mark {
+          width: 32px;
+          height: 32px;
+        }
+
+        .brand-mark img {
+          width: 22px;
+          height: 22px;
+        }
+
+        .brand-name {
+          font-size: 0.7rem;
+        }
+
+        .nav-link {
+          height: 32px;
+          padding: 0 8px;
+          font-size: 0.71rem;
+        }
+
+        .header-actions {
+          gap: 8px;
+        }
+
+        .login-button {
+          height: 40px;
+          gap: 5px;
+          padding: 0 9px 0 8px;
+          font-size: 0.72rem;
+          letter-spacing: 0.04em;
+        }
+
+        .login-button svg {
+          width: 14px;
+          height: 14px;
+        }
+
+        .hero {
+          gap: 8px;
+          padding: 8px 12px 10px;
+        }
+
+        .kicker {
+          gap: 7px;
+          margin-bottom: 8px;
+          padding: 6px 8px 5px;
+          font-size: 0.61rem;
+          box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .hero-title {
+          font-size: clamp(2.35rem, 10.4vw, 3.55rem);
+          letter-spacing: -0.065em;
+        }
+
+        .hero-title .line {
+          display: block;
+        }
+
+        .hero-title .second {
+          margin-left: 0;
+        }
+
+        .hero-lede {
+          max-width: 28em;
+          font-size: clamp(0.79rem, 3.25vw, 0.92rem);
+          line-height: 1.55;
+        }
+
+        .assurance-list {
+          gap: 5px 8px;
+          margin-top: 7px;
+          font-size: 0.67rem;
+          letter-spacing: 0.025em;
+        }
+
+        .assurance-list li {
+          gap: 6px;
+        }
+
+        .assurance-list li:not(:last-child)::after {
+          width: 4px;
+          height: 4px;
+        }
+
+        .hero-actions {
+          width: 100%;
+          gap: 8px;
+          margin-top: 10px;
+        }
+
+        .action-button {
+          height: 41px;
+          gap: 7px;
+          padding-right: 10px;
+          padding-left: 12px;
+          font-size: 0.75rem;
+        }
+
+        .action-button.primary {
+          flex: 1.35 1 0;
+        }
+
+        .action-button.secondary {
+          flex: 0.85 1 0;
+        }
+
+        .button-arrow {
+          width: 21px;
+          height: 21px;
+        }
+
+        .radio-case {
+          height: clamp(282px, calc(100svh - 298px), 430px);
+        }
+
+        .radio-header {
+          height: 29px;
+          padding: 2px 14px 0;
+          font-size: 0.57rem;
+        }
+
+        .receiver-brand {
+          gap: 6px;
+        }
+
+        .receiver-brand::before {
+          width: 7px;
+          height: 7px;
+        }
+
+        .radio-readout {
+          padding: 3px 6px 2px;
+        }
+
+        .receiver-shell {
+          padding: 0 8px 8px;
+        }
+
+        .receiver {
+          border-radius: 18px;
+          padding: 6px;
+        }
+
+        .tuning-window {
+          height: clamp(69px, 11.5vh, 82px);
+          margin: 2px 3px 6px;
+          padding: 5px 8px 5px;
+        }
+
+        .tuning-top {
+          font-size: 0.55rem;
+        }
+
+        .scale-track {
+          height: 27px;
+          margin: 2px 7px 0;
+        }
+
+        .scale-numbers {
+          font-size: 0.51rem;
+        }
+
+        .scale-ticks {
+          height: 13px;
+        }
+
+        .dial-info {
+          padding-top: 4px;
+          font-size: 0.52rem;
+        }
+
+        .endpoint-label {
+          max-width: 58%;
+        }
+
+        .receiver-main {
+          grid-template-columns: minmax(0, 1.08fr) minmax(108px, 0.92fr);
+          gap: 6px;
+          padding: 0 1px 6px;
+        }
+
+        .speaker-grille {
+          width: min(100%, 154px);
+          box-shadow:
+            inset 0 0 0 5px #d2a154,
+            inset 0 0 0 7px var(--ink),
+            inset 0 0 20px rgba(24, 12, 8, 0.46),
+            3px 4px 0 rgba(23, 37, 33, 0.7);
+        }
+
+        .speaker-badge {
+          box-shadow:
+            0 0 0 4px #b6753a,
+            0 0 0 6px var(--ink),
+            3px 4px 0 rgba(23, 37, 33, 0.64);
+        }
+
+        .control-bay {
+          gap: 3px;
+          padding-left: 5px;
+        }
+
+        .meter {
+          height: clamp(30px, 5.6vh, 38px);
+        }
+
+        .meter-mark {
+          top: 3px;
+          left: 5px;
+          font-size: 0.5rem;
+        }
+
+        .knob-wrap {
+          width: clamp(59px, 10.3vh, 76px);
+          padding: 6px;
+        }
+
+        .tuning-hint {
+          display: none;
+        }
+
+        .preset-key {
+          height: 23px;
+          border-width: 1.5px;
+          box-shadow: 0 3px 0 var(--ink);
+          font-size: 0.53rem;
+        }
+
+        .preset-key.is-active {
+          height: 20px;
+          box-shadow: 0 1px 0 var(--ink);
+          transform: translateY(2px);
+        }
+
+        .signal-strip {
+          height: 29px;
+          gap: 6px;
+          padding: 0 7px;
+          font-size: 0.52rem;
+        }
+
+        .signal-bars {
+          height: 14px;
+          gap: 2px;
+        }
+
+        .signal-bars span {
+          width: 3px;
+        }
+
+        .signal-proof {
+          display: none;
+        }
+
+        .mock-toast {
+          right: 12px;
+          bottom: 12px;
+          padding: 9px 12px;
+          font-size: 0.75rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .site-header {
+          gap: 6px;
+          padding: 0 8px;
+        }
+
+        .brand {
+          gap: 5px;
+        }
+
+        .brand-mark {
+          width: 29px;
+          height: 29px;
+        }
+
+        .brand-mark img {
+          width: 20px;
+          height: 20px;
+        }
+
+        .brand-name {
+          font-size: 0.61rem;
+          letter-spacing: 0.04em;
+        }
+
+        .nav-link {
+          padding: 0 6px;
+          font-size: 0.65rem;
+        }
+
+        .header-actions {
+          gap: 6px;
+        }
+
+        .login-button {
+          gap: 4px;
+          padding: 0 6px 0 5px;
+          font-size: 0.64rem;
+          letter-spacing: 0.02em;
+        }
+
+        .login-button svg {
+          width: 12px;
+          height: 12px;
+        }
+
+        .hero {
+          padding-right: 10px;
+          padding-left: 10px;
+        }
+
+        .kicker {
+          font-size: 0.57rem;
+        }
+
+        .hero-title {
+          font-size: clamp(2.15rem, 11.4vw, 2.55rem);
+        }
+
+        .hero-lede {
+          font-size: 0.76rem;
+        }
+
+        .assurance-list {
+          font-size: 0.63rem;
+        }
+
+        .action-button {
+          padding-right: 7px;
+          padding-left: 9px;
+          font-size: 0.7rem;
+        }
+
+        .button-arrow {
+          width: 19px;
+          height: 19px;
+        }
+
+        .radio-header {
+          padding-right: 10px;
+          padding-left: 10px;
+          font-size: 0.53rem;
+        }
+
+        .tuning-window {
+          padding-right: 6px;
+          padding-left: 6px;
+        }
+
+        .endpoint-label {
+          max-width: 54%;
+        }
+
+      }
+
+      @media (max-width: 520px) and (max-height: 720px) {
+        .hero {
+          gap: 5px;
+          padding-top: 6px;
+          padding-bottom: 7px;
+        }
+
+        .kicker {
+          margin-bottom: 6px;
+        }
+
+        .hero-lede {
+          margin-top: 6px;
+        }
+      }
+
+      @media (max-width: 380px) and (max-height: 620px) {
+        .hero {
+          gap: 5px;
+          padding-top: 5px;
+          padding-bottom: 7px;
+        }
+
+        .kicker {
+          margin-bottom: 5px;
+        }
+
+        .hero-lede {
+          margin-top: 5px;
+          line-height: 1.45;
+        }
+
+        .assurance-list {
+          margin-top: 4px;
+        }
+
+        .hero-actions {
+          margin-top: 7px;
+        }
+
+        .receiver-main {
+          min-height: 0;
+        }
+
+        .meter {
+          height: 27px;
+        }
+
+        .knob-wrap {
+          width: 56px;
+        }
+      }
+
+      @media (min-width: 901px) and (max-height: 600px) {
+        .site-header {
+          height: 56px;
+        }
+
+        .brand-mark {
+          width: 35px;
+          height: 35px;
+        }
+
+        .brand-mark img {
+          width: 24px;
+          height: 24px;
+        }
+
+        .nav-link {
+          height: 34px;
+        }
+
+        .login-button {
+          height: 44px;
+        }
+
+        .hero {
+          gap: 26px;
+          padding-top: 10px;
+          padding-bottom: 10px;
+        }
+
+        .kicker {
+          margin-bottom: 9px;
+        }
+
+        .hero-title {
+          font-size: clamp(3.2rem, min(6.1vw, 12vh), 4.5rem);
+        }
+
+        .hero-lede {
+          margin-top: 10px;
+          font-size: 0.88rem;
+          line-height: 1.5;
+        }
+
+        .assurance-list {
+          margin-top: 8px;
+        }
+
+        .hero-actions {
+          margin-top: 12px;
+        }
+
+        .action-button {
+          height: 43px;
+        }
+
+        .radio-case {
+          height: min(510px, calc(100svh - 76px));
+        }
+
+        .radio-header {
+          height: 34px;
+        }
+
+        .receiver-shell {
+          padding: 0 12px 12px;
+        }
+
+        .receiver {
+          padding: 7px;
+        }
+
+        .tuning-window {
+          height: 77px;
+          margin-bottom: 6px;
+        }
+
+        .receiver-main {
+          padding-bottom: 6px;
+        }
+
+        .meter {
+          height: 34px;
+        }
+
+        .knob-wrap {
+          width: 72px;
+        }
+
+        .signal-strip {
+          height: 31px;
+        }
+      }
+
+      @media (max-width: 900px) and (max-height: 520px) and (min-width: 620px) {
+        .site-header {
+          height: 48px;
+        }
+
+        .hero {
+          grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr);
+          grid-template-rows: minmax(0, 1fr);
+          align-content: stretch;
+          gap: 14px;
+          padding: 5px 18px 8px;
+        }
+
+        .hero-copy {
+          align-items: flex-start;
+          justify-self: stretch;
+          text-align: left;
+        }
+
+        .kicker {
+          display: none;
+        }
+
+        .hero-title {
+          font-size: clamp(2.1rem, 5vw, 3rem);
+          line-height: 0.9;
+        }
+
+        .hero-title .line {
+          display: block;
+        }
+
+        .hero-title .second {
+          margin-left: 0;
+        }
+
+        .hero-lede {
+          max-width: 25em;
+          margin-top: 8px;
+          font-size: 0.78rem;
+          line-height: 1.45;
+        }
+
+        .assurance-list {
+          justify-content: flex-start;
+          gap: 4px 7px;
+          margin-top: 6px;
+          font-size: 0.64rem;
+        }
+
+        .hero-actions {
+          justify-content: flex-start;
+          width: 100%;
+          margin-top: 9px;
+        }
+
+        .action-button {
+          height: 37px;
+          font-size: 0.7rem;
+        }
+
+        .radio-case {
+          width: min(100%, 430px);
+          height: calc(100svh - 61px);
+          max-height: 340px;
+          margin-left: auto;
+        }
+
+        .radio-header {
+          height: 26px;
+          padding-top: 1px;
+          font-size: 0.5rem;
+        }
+
+        .receiver-shell {
+          padding: 0 7px 7px;
+        }
+
+        .receiver {
+          padding: 5px;
+        }
+
+        .tuning-window {
+          height: 61px;
+          margin-bottom: 5px;
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+
+        .scale-track {
+          height: 21px;
+        }
+
+        .dial-info {
+          padding-top: 3px;
+        }
+
+        .receiver-main {
+          grid-template-columns: minmax(0, 1.04fr) minmax(116px, 0.96fr);
+          padding-bottom: 4px;
+        }
+
+        .speaker-grille {
+          width: min(100%, 132px);
+        }
+
+        .meter {
+          height: 27px;
+        }
+
+        .knob-wrap {
+          width: 53px;
+          padding: 5px;
+        }
+
+        .tuning-hint {
+          display: none;
+        }
+
+        .preset-key {
+          height: 20px;
+          font-size: 0.5rem;
+        }
+
+        .preset-key.is-active {
+          height: 18px;
+        }
+
+        .signal-strip {
+          height: 26px;
+          font-size: 0.48rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="#" aria-label="New API 首页">
+          <span class="brand-mark">
+            <img src="./logo.png" alt="" />
+          </span>
+          <span class="brand-name">New API</span>
+        </a>
+
+        <div class="header-actions">
+          <nav class="main-nav" aria-label="主导航">
+            <a class="nav-link" href="#" aria-current="page">首页</a>
+            <a class="nav-link" href="#" data-destination="控制台">控制台</a>
+            <a class="nav-link" href="#" data-destination="模型广场">模型广场</a>
+          </nav>
+          <a class="login-button" href="#" data-destination="登录">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle
+                cx="6.8"
+                cy="10"
+                r="3.4"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M10.2 10h7M14.2 10v2.5M17.2 10v2.2"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>登录</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="hero">
+        <div class="halftone" aria-hidden="true"></div>
+
+        <section class="hero-copy" aria-labelledby="hero-title">
+          <div class="kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>ONE KEY · 40+ 上游</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">
+            <span class="line">万千模型</span>
+            <span class="line second"
+              >一个入口<span class="period">。</span></span
+            >
+          </h1>
+
+          <p class="hero-lede">
+            <strong>用一个 Key，接入 40+ 上游。</strong>
+            调用、计费与用量，都收进同一个入口。
+          </p>
+
+          <ul class="assurance-list" aria-label="核心能力">
+            <li>统一协议</li>
+            <li>统一计费</li>
+            <li>一个 Key</li>
+          </ul>
+
+          <div class="hero-actions">
+            <a
+              class="action-button primary"
+              href="#"
+              data-destination="控制台"
+            >
+              <span>进入控制台</span>
+              <span class="button-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M2 8h11M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+            </a>
+            <a
+              class="action-button secondary"
+              href="#"
+              data-destination="模型广场"
+            >
+              探索模型广场
+            </a>
+          </div>
+        </section>
+
+        <section
+          class="hero-visual"
+          aria-label="可调谐的复古桌面收音机，点击场景键、拖动旋钮或使用方向键切换接入场景"
+        >
+          <div class="radio-case" id="radio-case">
+            <div class="radio-header">
+              <span class="receiver-brand">New API 统一调谐台</span>
+              <span
+                class="radio-readout"
+                id="frequency-readout"
+                aria-live="polite"
+                >FM 96.4</span
+              >
+            </div>
+
+            <div class="receiver-shell">
+              <div class="receiver">
+                <div class="tuning-window">
+                  <div class="tuning-top">
+                    <span>接入频段</span>
+                    <span class="tuning-lock" id="lock-status">
+                      <i aria-hidden="true"></i>
+                      <span id="lock-text">信号锁定</span>
+                    </span>
+                  </div>
+
+                  <div class="scale-track" aria-hidden="true">
+                    <div class="scale-numbers">
+                      <span>88</span>
+                      <span>92</span>
+                      <span>96</span>
+                      <span>100</span>
+                      <span>104</span>
+                      <span>108</span>
+                    </div>
+                    <div class="scale-ticks"></div>
+                    <span class="scale-needle"></span>
+                  </div>
+
+                  <div class="dial-info" id="mode-readout" aria-live="polite">
+                    <span class="mode-label" id="mode-label">创作模式</span>
+                    <span class="endpoint-label" id="endpoint-label"
+                      >POST /v1/chat/completions</span
+                    >
+                  </div>
+                </div>
+
+                <div class="receiver-main">
+                  <div class="speaker-bay">
+                    <div class="speaker-grille" aria-hidden="true">
+                      <span class="speaker-badge">
+                        <img src="./logo.png" alt="" />
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="control-bay">
+                    <div class="meter" aria-hidden="true">
+                      <span class="meter-mark">VU</span>
+                      <span class="meter-arc"></span>
+                      <span class="meter-needle"></span>
+                    </div>
+
+                    <div class="knob-zone">
+                      <div class="knob-wrap">
+                        <div
+                          class="tuning-knob"
+                          id="tuning-knob"
+                          role="slider"
+                          tabindex="0"
+                          aria-label="调频旋钮"
+                          aria-valuemin="88"
+                          aria-valuemax="108"
+                          aria-valuenow="96.4"
+                          aria-valuetext="96.4 MHz，创作模式，统一对话接口"
+                        >
+                          <span class="knob-rotor" aria-hidden="true">
+                            <span class="knob-pointer"></span>
+                            <span class="knob-cap"></span>
+                          </span>
+                        </div>
+                      </div>
+                      <span class="tuning-hint" id="tuning-hint"
+                        >拖动调谐</span
+                      >
+                    </div>
+
+                    <div class="preset-bank" aria-label="接入场景">
+                      <button
+                        class="preset-key"
+                        type="button"
+                        data-frequency="90.8"
+                        aria-label="对话场景，90.8 MHz"
+                        aria-pressed="false"
+                      >
+                        对话
+                      </button>
+                      <button
+                        class="preset-key is-active"
+                        type="button"
+                        data-frequency="96.4"
+                        aria-label="创作场景，96.4 MHz"
+                        aria-pressed="true"
+                      >
+                        创作
+                      </button>
+                      <button
+                        class="preset-key"
+                        type="button"
+                        data-frequency="104.2"
+                        aria-label="代码场景，104.2 MHz"
+                        aria-pressed="false"
+                      >
+                        代码
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="signal-strip">
+                  <span class="signal-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </span>
+                  <span class="signal-copy" id="signal-copy"
+                    >创作场景就绪</span
+                  >
+                  <span class="signal-proof">一个 Key · 统一计费</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="mock-toast" id="mock-toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const MIN_FREQUENCY = 88
+      const MAX_FREQUENCY = 108
+      const PRESETS = [
+        {
+          frequency: 90.8,
+          mode: "对话",
+          endpoint: "POST /v1/chat/completions",
+        },
+        {
+          frequency: 96.4,
+          mode: "创作",
+          endpoint: "POST /v1/chat/completions",
+        },
+        {
+          frequency: 104.2,
+          mode: "代码",
+          endpoint: "POST /v1/chat/completions",
+        },
+      ]
+      const BAR_BASES = [0.36, 0.5, 0.66, 0.82, 1]
+      const REDUCED_MOTION = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+
+      const radioCase = document.querySelector("#radio-case")
+      const tuningKnob = document.querySelector("#tuning-knob")
+      const frequencyReadout = document.querySelector("#frequency-readout")
+      const lockStatus = document.querySelector("#lock-status")
+      const lockText = document.querySelector("#lock-text")
+      const modeLabel = document.querySelector("#mode-label")
+      const endpointLabel = document.querySelector("#endpoint-label")
+      const signalCopy = document.querySelector("#signal-copy")
+      const presetKeys = Array.from(document.querySelectorAll(".preset-key"))
+      const signalBars = Array.from(
+        document.querySelectorAll(".signal-bars span")
+      )
+
+      let frequency = REDUCED_MOTION ? 96.4 : 90.8
+      let dragging = false
+      let activePointerId
+      let dragStartX = 0
+      let dragStartY = 0
+      let dragStartFrequency = frequency
+      let scanFrame
+      let scanTimer
+
+      function clampFrequency(value) {
+        const rounded = Math.round(value * 10) / 10
+        return Math.min(MAX_FREQUENCY, Math.max(MIN_FREQUENCY, rounded))
+      }
+
+      function getSignalStrength(value) {
+        const nearestDistance = PRESETS.reduce(
+          (nearest, preset) =>
+            Math.min(nearest, Math.abs(value - preset.frequency)),
+          Number.POSITIVE_INFINITY
+        )
+        return Math.max(0.22, 1 - Math.min(nearestDistance / 5, 1) * 0.74)
+      }
+
+      function getNearestPreset(value) {
+        return PRESETS.reduce((nearest, preset) =>
+          Math.abs(value - preset.frequency) <
+          Math.abs(value - nearest.frequency)
+            ? preset
+            : nearest
+        )
+      }
+
+      function renderFrequency(value) {
+        frequency = clampFrequency(value)
+        const normalized =
+          (frequency - MIN_FREQUENCY) / (MAX_FREQUENCY - MIN_FREQUENCY)
+        const strength = getSignalStrength(frequency)
+        const nearestPreset = getNearestPreset(frequency)
+        const presetDistance = Math.abs(
+          frequency - nearestPreset.frequency
+        )
+        const isAligned = presetDistance < 0.16
+        const knobAngle = -126 + normalized * 252
+        const vuAngle = -29 + strength * 60
+
+        radioCase.style.setProperty("--needle-x", `${normalized * 100}%`)
+        radioCase.style.setProperty("--knob-angle", `${knobAngle}deg`)
+        radioCase.style.setProperty("--vu-angle", `${vuAngle}deg`)
+
+        frequencyReadout.textContent = `FM ${frequency.toFixed(1)}`
+        modeLabel.textContent = isAligned
+          ? `${nearestPreset.mode}模式`
+          : "自由调谐"
+        endpointLabel.textContent = isAligned
+          ? nearestPreset.endpoint
+          : "统一协议接入"
+        tuningKnob.setAttribute("aria-valuenow", frequency.toFixed(1))
+        tuningKnob.setAttribute(
+          "aria-valuetext",
+          isAligned
+            ? `${frequency.toFixed(1)} MHz，${nearestPreset.mode}模式，统一对话接口`
+            : `${frequency.toFixed(1)} MHz，自由调谐`
+        )
+
+        presetKeys.forEach((key) => {
+          const isActive =
+            Math.abs(frequency - Number(key.dataset.frequency)) < 0.06
+          key.classList.toggle("is-active", isActive)
+          key.setAttribute("aria-pressed", String(isActive))
+        })
+
+        signalBars.forEach((bar, index) => {
+          const height = Math.max(
+            16,
+            Math.min(100, Math.round(strength * BAR_BASES[index] * 108))
+          )
+          bar.style.height = `${height}%`
+        })
+
+        const isLocked = strength > 0.82
+        const isWeak = strength < 0.6
+        lockStatus.classList.toggle("is-weak", isWeak)
+        lockText.textContent = isLocked
+          ? "信号锁定"
+          : isWeak
+            ? "继续调谐"
+            : "正在靠近"
+        signalCopy.textContent = isAligned
+          ? `${nearestPreset.mode}场景就绪`
+          : isLocked
+            ? "信号已锁定"
+            : "拖到任一场景"
+      }
+
+      function markInteracted() {
+        radioCase.classList.add("has-interacted")
+        window.clearTimeout(scanTimer)
+        window.cancelAnimationFrame(scanFrame)
+        radioCase.classList.remove("is-scanning")
+      }
+
+      function cancelIntroScan() {
+        if (!scanFrame && !scanTimer) return
+        markInteracted()
+      }
+
+      function beginTuning(event) {
+        if (event.pointerType === "mouse" && event.button !== 0) return
+        cancelIntroScan()
+        dragging = true
+        activePointerId = event.pointerId
+        dragStartX = event.clientX
+        dragStartY = event.clientY
+        dragStartFrequency = frequency
+        radioCase.classList.add("has-interacted", "is-tuning")
+        tuningKnob.setPointerCapture(event.pointerId)
+        event.preventDefault()
+      }
+
+      function updateTuning(event) {
+        if (!dragging || event.pointerId !== activePointerId) return
+        const travel =
+          event.clientX - dragStartX + (dragStartY - event.clientY)
+        renderFrequency(dragStartFrequency + travel * 0.055)
+      }
+
+      function endTuning(event) {
+        if (!dragging || event.pointerId !== activePointerId) return
+        dragging = false
+        radioCase.classList.remove("is-tuning")
+        if (tuningKnob.hasPointerCapture(event.pointerId)) {
+          tuningKnob.releasePointerCapture(event.pointerId)
+        }
+      }
+
+      function startIntroScan() {
+        if (REDUCED_MOTION) return
+        const startedAt = window.performance.now()
+        const duration = 1050
+        radioCase.classList.add("is-scanning")
+
+        function scanFrameStep(now) {
+          const progress = Math.min(1, (now - startedAt) / duration)
+          const eased = 1 - Math.pow(1 - progress, 3)
+          renderFrequency(90.8 + eased * (96.4 - 90.8))
+          if (progress < 1 && radioCase.classList.contains("is-scanning")) {
+            scanFrame = window.requestAnimationFrame(scanFrameStep)
+            return
+          }
+          radioCase.classList.remove("is-scanning")
+          scanFrame = undefined
+        }
+
+        scanFrame = window.requestAnimationFrame(scanFrameStep)
+      }
+
+      tuningKnob.addEventListener("pointerdown", beginTuning)
+      tuningKnob.addEventListener("pointermove", updateTuning)
+      tuningKnob.addEventListener("pointerup", endTuning)
+      tuningKnob.addEventListener("pointercancel", endTuning)
+
+      tuningKnob.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 1 : 0.2
+        let nextFrequency = frequency
+
+        if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+          nextFrequency += step
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+          nextFrequency -= step
+        } else if (event.key === "PageUp") {
+          nextFrequency += 2
+        } else if (event.key === "PageDown") {
+          nextFrequency -= 2
+        } else if (event.key === "Home") {
+          nextFrequency = MIN_FREQUENCY
+        } else if (event.key === "End") {
+          nextFrequency = MAX_FREQUENCY
+        } else {
+          return
+        }
+
+        event.preventDefault()
+        markInteracted()
+        radioCase.classList.remove("is-tuning")
+        renderFrequency(nextFrequency)
+      })
+
+      presetKeys.forEach((key) => {
+        key.addEventListener("click", () => {
+          markInteracted()
+          radioCase.classList.remove("is-tuning")
+          renderFrequency(Number(key.dataset.frequency))
+        })
+      })
+
+      renderFrequency(frequency)
+
+      if (!REDUCED_MOTION) {
+        scanTimer = window.setTimeout(startIntroScan, 650)
+      }
+
+      const toast = document.querySelector("#mock-toast")
+      const toastTargets = document.querySelectorAll("[data-destination]")
+      let toastTimer
+
+      toastTargets.forEach((target) => {
+        target.addEventListener("click", (event) => {
+          event.preventDefault()
+          toast.textContent = `设计稿入口 · ${target.dataset.destination}`
+          toast.classList.add("is-visible")
+          window.clearTimeout(toastTimer)
+          toastTimer = window.setTimeout(() => {
+            toast.classList.remove("is-visible")
+          }, 1800)
+        })
+      })
+    </script>
+  </body>
+</html>

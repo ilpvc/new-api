@@ -154,6 +154,7 @@
 
 - 以 Tailwind 工具类为主，动态类名用 `cn()` 合并；非动态场景避免内联样式。
 - 响应式采用移动优先与 Tailwind 断点（`sm:`、`md:`、`lg:` 等）；主题与暗色用 CSS 变量与 `dark:`，自定义样式集中在 `src/styles/`，组件内尽量少写自定义 CSS。
+- 整个前端（官网首页、控制台、模型广场、登录等所有页面，不只是首页）统一采用剪纸窗花 / 走马灯视觉风格，完整规范见根目录 `AGENTS.md` 的 **Web Visual Direction (Paper-cut 剪纸)**。首页参考实现为 `temp/papercut-home.html`；通过 `src/styles/` 的主题变量与现有共享组件落地，不为单页另起一套样式。
 
 ### 3.11 文件组织
 
