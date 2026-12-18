@@ -81,7 +81,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+        <div className='bg-background border-border shrink-0 border-b-2 px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-4'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
@@ -93,9 +93,15 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
-                {title}
-              </h2>
+              <div className='flex min-w-0 items-center gap-2.5'>
+                <span
+                  aria-hidden='true'
+                  className='border-border size-3 shrink-0 rotate-45 border-2 bg-[var(--pc-tomato)] shadow-[2px_2px_0_var(--pc-shadow-color)]'
+                />
+                <h2 className='pc-display text-foreground truncate text-xl sm:text-2xl'>
+                  {title}
+                </h2>
+              </div>
             </div>
             {actions != null && (
               <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
@@ -108,8 +114,8 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
         <div
           className={
             props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-              : 'min-h-0 flex-1 overflow-auto px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
+              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-5'
+              : 'min-h-0 flex-1 overflow-auto px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-5'
           }
         >
           {content}
@@ -117,7 +123,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
+          className='bg-card border-border shrink-0 border-t-2 px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
         />
       </Main>
     </PageFooterProvider>

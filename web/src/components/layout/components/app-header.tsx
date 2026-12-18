@@ -123,8 +123,8 @@ export function AppHeader({
       ) : null}
 
       {rightContent ?? (
-        <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
-          {showTopNav && (
+        <div className='bg-card border-border ms-auto flex shrink-0 items-center gap-1 rounded-[2px] border-2 px-1.5 py-1 shadow-[var(--pc-hard-shadow)] sm:gap-1.5'>
+          {showTopNav && links.length > 0 && (
             <div className='me-1 hidden lg:block'>
               <TopNav links={links} />
             </div>

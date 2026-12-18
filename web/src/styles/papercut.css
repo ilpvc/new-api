@@ -1,0 +1,444 @@
+/*
+ * Paper-cut visual system.
+ *
+ * The body class deliberately outranks the old theme-preset hooks so every
+ * public page, authenticated console, dialog portal and toast uses one
+ * coherent paper palette. Dark mode keeps the same material and swaps the
+ * paper and ink roles.
+ */
+body.papercut-theme {
+  --pc-paper: #efdfb7;
+  --pc-paper-light: #fff4d7;
+  --pc-paper-deep: #dfc891;
+  --pc-ink: #172521;
+  --pc-ink-soft: rgba(23, 37, 33, 0.76);
+  --pc-tomato: #a63d27;
+  --pc-tomato-bright: #c25331;
+  --pc-mustard: #dda32a;
+  --pc-mustard-deep: #b87819;
+  --pc-sea: #1d625a;
+  --pc-sea-light: #4c8b79;
+  --pc-shadow-color: rgba(23, 37, 33, 0.22);
+  --pc-page-bg: var(--pc-paper);
+  --pc-control-bg: var(--pc-paper-light);
+  --pc-control-bg-hover: var(--pc-paper);
+  --pc-hard-shadow: 2px 3px 0 var(--pc-shadow-color);
+  --pc-hard-shadow-hover: 4px 5px 0 var(--pc-shadow-color);
+  --pc-hard-shadow-active: 1px 2px 0 var(--pc-shadow-color);
+  --pc-display:
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STZhongsong', SimSun,
+    Georgia, serif;
+  --pc-body:
+    'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --pc-mono: 'Cascadia Mono', 'IBM Plex Mono', 'Courier New', monospace;
+
+  color-scheme: light;
+  --app-header-height: 4.5rem;
+  --radius: 0.125rem;
+  --font-ui-sans: var(--pc-body);
+  --font-body: var(--pc-body);
+  --font-serif: var(--pc-display);
+
+  --background: var(--pc-paper);
+  --foreground: var(--pc-ink);
+  --card: var(--pc-paper-light);
+  --card-foreground: var(--pc-ink);
+  --popover: var(--pc-paper-light);
+  --popover-foreground: var(--pc-ink);
+  --primary: var(--pc-tomato);
+  --primary-foreground: var(--pc-paper-light);
+  --secondary: var(--pc-paper-deep);
+  --secondary-foreground: var(--pc-ink);
+  --muted: color-mix(in srgb, var(--pc-paper-deep) 42%, transparent);
+  --muted-foreground: var(--pc-ink-soft);
+  --accent: color-mix(in srgb, var(--pc-mustard) 42%, var(--pc-paper-light));
+  --accent-foreground: var(--pc-ink);
+  --destructive: var(--pc-tomato);
+  --destructive-foreground: var(--pc-paper-light);
+  --success: var(--pc-sea);
+  --success-foreground: var(--pc-paper-light);
+  --warning: var(--pc-mustard-deep);
+  --warning-foreground: var(--pc-ink);
+  --info: var(--pc-sea);
+  --info-foreground: var(--pc-paper-light);
+  --neutral: var(--pc-paper-deep);
+  --neutral-foreground: var(--pc-ink);
+  --border: var(--pc-ink);
+  --input: var(--pc-ink);
+  --ring: var(--pc-sea);
+  --chart-1: var(--pc-tomato);
+  --chart-2: var(--pc-sea);
+  --chart-3: var(--pc-mustard-deep);
+  --chart-4: var(--pc-tomato-bright);
+  --chart-5: var(--pc-sea-light);
+  --overview-accent-1: var(--pc-tomato);
+  --overview-accent-2: var(--pc-mustard);
+  --overview-accent-3: var(--pc-sea);
+  --sidebar: var(--pc-paper);
+  --sidebar-foreground: var(--pc-ink);
+  --sidebar-primary: var(--pc-tomato);
+  --sidebar-primary-foreground: var(--pc-paper-light);
+  --sidebar-accent: var(--pc-paper-deep);
+  --sidebar-accent-foreground: var(--pc-ink);
+  --sidebar-border: var(--pc-ink);
+  --sidebar-ring: var(--pc-sea);
+  --skeleton-base: color-mix(in srgb, var(--pc-paper-deep) 58%, transparent);
+  --skeleton-highlight: var(--pc-paper-light);
+  --table-row: var(--pc-paper-light);
+  --table-header: var(--pc-paper-deep);
+  --table-header-hover: color-mix(
+    in srgb,
+    var(--pc-mustard) 22%,
+    var(--pc-paper-deep)
+  );
+  --table-disabled: color-mix(in srgb, var(--pc-paper-deep) 62%, transparent);
+  --table-disabled-hover: color-mix(
+    in srgb,
+    var(--pc-paper-deep) 78%,
+    transparent
+  );
+  --table-disabled-border: color-mix(in srgb, var(--pc-ink) 28%, transparent);
+
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  transition: background-color 240ms ease;
+}
+
+body.papercut-theme[data-scene='create'] {
+  --pc-page-bg: var(--pc-paper-light);
+  --pc-control-bg: var(--pc-paper);
+  --pc-control-bg-hover: var(--pc-paper-light);
+  background-color: var(--pc-paper-light);
+}
+
+body.papercut-theme[data-scene='chat'],
+body.papercut-theme[data-scene='code'] {
+  --pc-page-bg: var(--pc-paper);
+  --pc-control-bg: var(--pc-paper-light);
+  --pc-control-bg-hover: var(--pc-paper);
+  background-color: var(--pc-paper);
+}
+
+.dark body.papercut-theme {
+  --pc-shadow-color: rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+  --background: #172521;
+  --foreground: #fff4d7;
+  --card: #20332e;
+  --card-foreground: #fff4d7;
+  --popover: #20332e;
+  --popover-foreground: #fff4d7;
+  --primary: var(--pc-tomato-bright);
+  --primary-foreground: #fff4d7;
+  --secondary: #2b433c;
+  --secondary-foreground: #fff4d7;
+  --muted: #243932;
+  --muted-foreground: rgba(255, 244, 215, 0.74);
+  --accent: #5b4420;
+  --accent-foreground: #fff4d7;
+  --destructive: #d96a48;
+  --destructive-foreground: #172521;
+  --success: #70ad98;
+  --success-foreground: #172521;
+  --warning: #e3b64e;
+  --warning-foreground: #172521;
+  --info: #70ad98;
+  --info-foreground: #172521;
+  --neutral: #344c45;
+  --neutral-foreground: #fff4d7;
+  --border: #bfa97a;
+  --input: #bfa97a;
+  --ring: #70ad98;
+  --chart-1: #c25331;
+  --chart-2: #70ad98;
+  --chart-3: #e3b64e;
+  --chart-4: #e07852;
+  --chart-5: #4c8b79;
+  --overview-accent-1: #c25331;
+  --overview-accent-2: #e3b64e;
+  --overview-accent-3: #70ad98;
+  --sidebar: #172521;
+  --sidebar-foreground: #fff4d7;
+  --sidebar-primary: #c25331;
+  --sidebar-primary-foreground: #fff4d7;
+  --sidebar-accent: #2b433c;
+  --sidebar-accent-foreground: #fff4d7;
+  --sidebar-border: #bfa97a;
+  --sidebar-ring: #70ad98;
+  --skeleton-base: #2b433c;
+  --skeleton-highlight: #38544c;
+  --table-row: #20332e;
+  --table-header: #263c35;
+  --table-header-hover: #304a42;
+  --table-disabled: #2a4039;
+  --table-disabled-hover: #304a42;
+  --table-disabled-border: rgba(255, 244, 215, 0.18);
+}
+
+body.papercut-theme::before {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  content: '';
+  mix-blend-mode: multiply;
+  opacity: 0.045;
+  pointer-events: none;
+}
+
+.dark body.papercut-theme::before {
+  mix-blend-mode: screen;
+  opacity: 0.025;
+}
+
+body.papercut-theme ::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+body.papercut-theme
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+  outline: 3px solid var(--pc-sea);
+  outline-offset: 4px;
+}
+
+.dark
+  body.papercut-theme
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role='button'],
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+  outline-color: var(--pc-sea-light);
+}
+
+body.papercut-theme [data-slot='card'] {
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  box-shadow: var(--pc-hard-shadow);
+}
+
+body.papercut-theme [data-slot='input'],
+body.papercut-theme [data-slot='textarea'] {
+  border-width: 2px;
+  border-radius: 2px;
+  background: var(--card);
+}
+
+body.papercut-theme [data-slot='dialog-content'],
+body.papercut-theme [data-slot='sheet-content'] {
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: 6px 8px 0 var(--pc-shadow-color);
+}
+
+body.papercut-theme [data-slot='sidebar-wrapper'] {
+  background: var(--background);
+}
+
+body.papercut-theme [data-slot='sidebar-inner'] {
+  border-right: 2px solid var(--border);
+  background: var(--pc-paper-deep);
+}
+
+.dark body.papercut-theme [data-slot='sidebar-inner'] {
+  background: #1d2d29;
+  border-right-color: var(--border);
+}
+
+body.papercut-theme [data-slot='sidebar-menu-button'],
+body.papercut-theme [data-slot='sidebar-menu-sub-button'] {
+  min-height: 2.25rem;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  color: var(--sidebar-foreground);
+  font-weight: 650;
+}
+
+body.papercut-theme [data-slot='sidebar-menu-button']:hover,
+body.papercut-theme [data-slot='sidebar-menu-sub-button']:hover {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+body.papercut-theme [data-slot='sidebar-menu-button'][data-active],
+body.papercut-theme [data-slot='sidebar-menu-sub-button'][data-active] {
+  border-color: var(--border);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--pc-hard-shadow);
+}
+
+body.papercut-theme [data-slot='sidebar-menu-button'][data-active]:hover,
+body.papercut-theme [data-slot='sidebar-menu-sub-button'][data-active]:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+body.papercut-theme [data-slot='button'] {
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+body.papercut-theme .skeleton-shimmer,
+body.papercut-theme .auto-skeleton-fade [class^='skeleton-'] {
+  background: var(--pc-paper-deep) !important;
+  animation: none !important;
+}
+
+body.papercut-theme [data-sonner-toast] {
+  border: 2px solid var(--pc-tomato) !important;
+  border-radius: 2px !important;
+  background: var(--pc-ink) !important;
+  color: var(--pc-paper-light) !important;
+  box-shadow: 3px 4px 0 var(--pc-shadow-color) !important;
+}
+
+body.papercut-theme
+  [data-sonner-toast]
+  :where([data-title], [data-description]) {
+  color: var(--pc-paper-light) !important;
+}
+
+body.papercut-theme
+  [data-slot='button'][data-variant='default']:not([data-size^='icon']),
+body.papercut-theme
+  [data-slot='button'][data-variant='outline']:not([data-size^='icon']) {
+  border-width: 2px;
+  border-color: var(--border);
+  box-shadow: var(--pc-hard-shadow);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+body.papercut-theme
+  [data-slot='button'][data-variant='default']:not([data-size^='icon']):hover,
+body.papercut-theme
+  [data-slot='button'][data-variant='outline']:not([data-size^='icon']):hover {
+  box-shadow: var(--pc-hard-shadow-hover);
+  transform: translate(-2px, -2px);
+}
+
+body.papercut-theme
+  [data-slot='button'][data-variant='default']:not([data-size^='icon']):active,
+body.papercut-theme
+  [data-slot='button'][data-variant='outline']:not([data-size^='icon']):active {
+  box-shadow: var(--pc-hard-shadow-active);
+  transform: translate(2px, 2px);
+}
+
+.pc-display {
+  font-family: var(--pc-display);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+}
+
+.pc-kicker {
+  font-family: var(--pc-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.pc-mono {
+  font-family: var(--pc-mono);
+}
+
+.pc-panel {
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--pc-hard-shadow);
+}
+
+.pc-panel--deep {
+  background: var(--pc-paper-deep);
+  color: var(--pc-ink);
+}
+
+.pc-panel--tomato {
+  border-color: var(--pc-ink);
+  background: var(--pc-tomato);
+  color: var(--pc-paper-light);
+}
+
+.pc-panel--mustard {
+  border-color: var(--pc-ink);
+  background: var(--pc-mustard);
+  color: var(--pc-ink);
+}
+
+.pc-panel--sea {
+  border-color: var(--pc-ink);
+  background: var(--pc-sea);
+  color: var(--pc-paper-light);
+}
+
+.pc-lift {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.pc-lift:hover {
+  box-shadow: var(--pc-hard-shadow-hover);
+  transform: translate(-2px, -2px);
+}
+
+.pc-lift:active {
+  box-shadow: var(--pc-hard-shadow-active);
+  transform: translate(2px, 2px);
+}
+
+.pc-cut-edge {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+.pc-band {
+  border-block: 2px solid var(--border);
+  background: var(--pc-paper-deep);
+}
+
+.pc-scene-exhibit {
+  height: 212px;
+}
+
+@media (max-height: 760px), (max-width: 520px) {
+  .pc-scene-exhibit {
+    height: 194px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.papercut-theme *,
+  body.papercut-theme *::before,
+  body.papercut-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

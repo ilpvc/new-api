@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { KeyRound, Menu, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -62,6 +63,11 @@ export interface PublicHeaderProps {
   className?: string
 }
 
+function isCurrentLink(pathname: string, href: string) {
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
 export function PublicHeader(props: PublicHeaderProps) {
   const {
     navLinks = defaultTopNavLinks,
@@ -76,7 +82,6 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [authPromptTarget, setAuthPromptTarget] =
     useState<AuthPromptTarget | null>(null)
@@ -98,36 +103,32 @@ export function PublicHeader(props: PublicHeaderProps) {
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const compactLinks = links.slice(0, 3)
 
   let logoContent: ReactNode = (
     <HeaderLogo
       src={systemLogo}
       loading={loading}
       logoLoaded={logoLoaded}
-      className='size-full rounded-lg object-contain'
+      className='size-full rounded-full object-contain brightness-50 contrast-125 grayscale'
     />
   )
   if (customLogo) logoContent = customLogo
-  if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
+  if (loading) logoContent = <Skeleton className='size-full rounded-full' />
 
   let authContent = (
     <Button
-      size='sm'
-      className='h-8 rounded-lg px-3.5 text-xs font-medium'
+      className='h-11 gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-mustard)] px-2.5 text-[11px] text-[var(--pc-ink)] shadow-[2px_3px_0_rgba(23,37,33,0.22)] hover:bg-[var(--pc-tomato)] hover:text-[var(--pc-paper-light)] sm:px-4 sm:text-sm'
       render={<Link to='/sign-in' />}
     >
-      {t('Sign in')}
+      <KeyRound className='size-4' aria-hidden='true' />
+      <span className='max-[359px]:sr-only'>{t('Sign in')}</span>
     </Button>
   )
   if (isAuthenticated) authContent = <ProfileDropdown />
-  if (loading) authContent = <Skeleton className='h-8 w-20 rounded-lg' />
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  if (loading) {
+    authContent = <Skeleton className='h-11 w-20 rounded-[2px]' />
+  }
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -179,9 +180,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
       if (link.requiresAuth) {
         event.preventDefault()
-        if (closeMobile) {
-          setMobileOpen(false)
-        }
+        if (closeMobile) setMobileOpen(false)
         setAuthPromptSecondsLeft(AUTH_PROMPT_SECONDS)
         setAuthPromptTarget({
           title: t(link.title),
@@ -190,239 +189,190 @@ export function PublicHeader(props: PublicHeaderProps) {
         return
       }
 
-      if (closeMobile) {
-        setMobileOpen(false)
-      }
+      if (closeMobile) setMobileOpen(false)
     },
     [t]
   )
 
+  const renderLink = (
+    link: TopNavLink,
+    mode: 'desktop' | 'mobile' | 'overlay',
+    index = 0
+  ) => {
+    const active = isCurrentLink(pathname, link.href)
+    const commonClass = cn(
+      'inline-flex items-center justify-center rounded-[2px] font-bold whitespace-nowrap transition-colors',
+      mode === 'overlay'
+        ? 'min-h-14 w-full justify-start border-b-2 border-[var(--pc-ink)] px-4 text-left text-base'
+        : 'h-11 min-w-11 px-3 text-[12px] sm:px-4 sm:text-[13px]',
+      active
+        ? 'bg-[var(--pc-ink)] text-[var(--pc-paper-light)]'
+        : 'text-[var(--pc-ink)] hover:bg-[var(--pc-control-bg-hover)]',
+      mode === 'mobile' &&
+        index === 2 &&
+        'max-[430px]:pointer-events-none max-[430px]:hidden',
+      link.disabled && 'pointer-events-none opacity-45'
+    )
+
+    if (link.external) {
+      return (
+        <a
+          key={`${link.title}:${link.href}`}
+          href={link.href}
+          title={t(link.title)}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-disabled={link.disabled}
+          tabIndex={link.disabled ? -1 : undefined}
+          onClick={(event) =>
+            handleNavLinkClick(event, link, mode === 'overlay')
+          }
+          className={commonClass}
+        >
+          {t(link.title)}
+        </a>
+      )
+    }
+
+    return (
+      <Link
+        key={`${link.title}:${link.href}`}
+        to={link.href}
+        title={t(link.title)}
+        disabled={link.disabled}
+        onClick={(event) => handleNavLinkClick(event, link, mode === 'overlay')}
+        className={commonClass}
+      >
+        {t(link.title)}
+      </Link>
+    )
+  }
+
   return (
     <>
-      <header className='pointer-events-none fixed inset-x-0 top-0 z-50'>
-        <div
-          className={cn(
-            'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
-          )}
-        >
-          <nav
-            className={cn(
-              'flex items-center justify-between gap-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-              scrolled
-                ? 'bg-background/60 ring-border/50 h-12 rounded-2xl pr-1.5 pl-4 shadow-[0_2px_16px_-6px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.02)] ring-[0.5px] backdrop-blur-2xl dark:shadow-[0_2px_16px_-6px_rgba(0,0,0,0.4)]'
-                : 'h-16 px-2'
-            )}
-          >
-            {/* Logo */}
-            <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
-              <Link
-                to={homeUrl}
-                className='group flex min-w-0 items-center gap-2.5'
-              >
-                <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
-                  {logoContent}
-                </div>
-                <span
-                  className='max-w-48 truncate text-sm font-semibold tracking-tight'
-                  title={displaySiteName}
-                >
-                  {loading ? (
-                    <Skeleton className='h-4 w-16' />
-                  ) : (
-                    displaySiteName
-                  )}
-                </span>
-              </Link>
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 border-b-2 border-[var(--pc-ink)] bg-[var(--pc-page-bg)] transition-colors duration-300',
+          props.className
+        )}
+      >
+        <div className='mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-2 px-3 sm:px-5 md:h-[70px] lg:h-[78px] lg:px-8'>
+          <div className='flex min-w-0 items-center gap-1.5 sm:gap-2'>
+            <Link
+              to={homeUrl}
+              aria-label={t('Go to home')}
+              className='group inline-flex min-h-11 min-w-0 items-center gap-2 sm:gap-2.5'
+            >
+              <span className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-1.5 shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-[transform,background-color] duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 sm:size-10'>
+                {logoContent}
+              </span>
+              <span className='hidden max-w-[14rem] truncate font-mono text-[11px] leading-none font-black tracking-[0.08em] text-[var(--pc-ink)] uppercase sm:inline sm:text-sm'>
+                {loading ? (
+                  <Skeleton className='h-4 w-20 rounded-[2px]' />
+                ) : (
+                  displaySiteName
+                )}
+              </span>
+            </Link>
+            <span className='hidden sm:inline-flex'>
               <SystemUpdateAction presentation='version' />
-            </div>
+            </span>
+          </div>
 
-            {/* Desktop nav */}
-            <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
-              {links.map((link) => {
-                const isActive = pathname === link.href
-                if (link.external) {
-                  return (
-                    <a
-                      key={`${link.title}:${link.href}`}
-                      href={link.href}
-                      title={t(link.title)}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-disabled={link.disabled}
-                      tabIndex={link.disabled ? -1 : undefined}
-                      onClick={(event) => handleNavLinkClick(event, link)}
-                      className={cn(
-                        'text-muted-foreground hover:text-foreground min-w-0 truncate rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
-                        link.disabled && 'pointer-events-none opacity-50'
-                      )}
-                    >
-                      {t(link.title)}
-                    </a>
-                  )
-                }
-                return (
-                  <Link
-                    key={`${link.title}:${link.href}`}
-                    to={link.href}
-                    title={t(link.title)}
-                    disabled={link.disabled}
-                    onClick={(event) => handleNavLinkClick(event, link)}
-                    className={cn(
-                      'min-w-0 truncate rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
-                      isActive
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:text-foreground',
-                      link.disabled && 'pointer-events-none opacity-50'
-                    )}
-                  >
-                    {t(link.title)}
-                  </Link>
-                )
-              })}
-
-              {(showLanguageSwitcher ||
-                showThemeSwitch ||
-                showNotifications) && (
-                <div className='bg-border/40 mx-2 h-4 w-px' />
-              )}
-
-              {showLanguageSwitcher && <LanguageSwitcher />}
-              {showThemeSwitch && <ThemeSwitch />}
-              {showNotifications && (
-                <NotificationPopover
-                  open={notifications.popoverOpen}
-                  onOpenChange={notifications.setPopoverOpen}
-                  unreadCount={notifications.unreadCount}
-                  activeTab={notifications.activeTab}
-                  onTabChange={notifications.setActiveTab}
-                  notice={notifications.notice}
-                  announcements={notifications.announcements}
-                  loading={notifications.loading}
-                />
-              )}
-
-              {showAuthButtons && (
-                <>
-                  <div className='bg-border/40 mx-1 h-4 w-px' />
-                  {authContent}
-                </>
-              )}
-            </div>
-
-            {/* Mobile: compact actions + hamburger */}
-            <div className='flex shrink-0 items-center gap-2 lg:hidden'>
-              {showThemeSwitch && <ThemeSwitch />}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <ProfileDropdown />
-              )}
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon'
-                className='size-9'
-                onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
+          <div className='flex shrink-0 items-center gap-1.5 sm:gap-2'>
+            {links.length > 0 && (
+              <nav
+                aria-label={t('Home')}
+                className='hidden items-center gap-0.5 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-1 shadow-[4px_5px_0_rgba(23,37,33,0.22)] transition-colors duration-300 md:flex'
               >
-                <div className='relative size-4'>
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
-                    )}
+                {links.map((link, index) => renderLink(link, 'desktop', index))}
+              </nav>
+            )}
+
+            {compactLinks.length > 0 && (
+              <nav
+                aria-label={t('Home')}
+                className='flex items-center gap-0.5 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-0.5 shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-colors duration-300 md:hidden'
+              >
+                {compactLinks.map((link, index) =>
+                  renderLink(link, 'mobile', index)
+                )}
+              </nav>
+            )}
+
+            {(showLanguageSwitcher || showThemeSwitch || showNotifications) && (
+              <div className='hidden items-center gap-0.5 lg:flex'>
+                {showLanguageSwitcher && <LanguageSwitcher />}
+                {showThemeSwitch && <ThemeSwitch />}
+                {showNotifications && (
+                  <NotificationPopover
+                    open={notifications.popoverOpen}
+                    onOpenChange={notifications.setPopoverOpen}
+                    unreadCount={notifications.unreadCount}
+                    activeTab={notifications.activeTab}
+                    onTabChange={notifications.setActiveTab}
+                    notice={notifications.notice}
+                    announcements={notifications.announcements}
+                    loading={notifications.loading}
                   />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
-                    )}
-                  />
-                </div>
-              </Button>
-            </div>
-          </nav>
+                )}
+              </div>
+            )}
+
+            {showAuthButtons && authContent}
+
+            <button
+              type='button'
+              aria-label={t('Toggle navigation menu')}
+              aria-expanded={mobileOpen}
+              aria-controls='public-mobile-navigation'
+              onClick={() => setMobileOpen((open) => !open)}
+              className='grid size-11 place-items-center border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] text-[var(--pc-ink)] shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-[transform,background-color] duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 md:hidden'
+            >
+              {mobileOpen ? (
+                <X className='size-5' aria-hidden='true' />
+              ) : (
+                <Menu className='size-5' aria-hidden='true' />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile full-screen overlay */}
       <div
+        id='public-mobile-navigation'
+        inert={!mobileOpen}
+        aria-hidden={!mobileOpen}
         className={cn(
-          'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
+          'fixed inset-0 z-40 flex flex-col bg-[var(--pc-page-bg)] pt-16 transition-[opacity,visibility,background-color] duration-300 md:hidden',
           mobileOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0'
+            ? 'visible opacity-100'
+            : 'invisible pointer-events-none opacity-0'
         )}
       >
-        <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
-            {links.map((link, i) => {
-              const isActive = pathname === link.href
-              const linkClassName = cn(
-                'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-4 opacity-0',
-                isActive ? 'text-foreground' : 'text-muted-foreground',
-                link.disabled && 'pointer-events-none opacity-50'
-              )
-              const transitionStyle = {
-                transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
-              }
-              if (link.external) {
-                return (
-                  <a
-                    key={`${link.title}:${link.href}`}
-                    href={link.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-disabled={link.disabled}
-                    tabIndex={link.disabled ? -1 : undefined}
-                    onClick={(event) => handleNavLinkClick(event, link, true)}
-                    className={linkClassName}
-                    style={transitionStyle}
-                  >
-                    {t(link.title)}
-                  </a>
-                )
-              }
-              return (
-                <Link
-                  key={`${link.title}:${link.href}`}
-                  to={link.href}
-                  disabled={link.disabled}
-                  onClick={(event) => handleNavLinkClick(event, link, true)}
-                  className={linkClassName}
-                  style={transitionStyle}
-                >
-                  {t(link.title)}
-                </Link>
-              )
-            })}
-          </nav>
+        <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+          {links.length > 0 && (
+            <nav aria-label={t('Home')} className='px-4 py-4'>
+              <div className='border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] shadow-[3px_4px_0_rgba(23,37,33,0.22)] transition-colors duration-300'>
+                {links.map((link, index) => renderLink(link, 'overlay', index))}
+              </div>
+            </nav>
+          )}
 
-          <div
-            className={cn(
-              'flex flex-col gap-3 transition-all duration-500',
-              mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
-            )}
-            style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
-          >
-            {showAuthButtons && (
-              <Link
-                to={isAuthenticated ? '/dashboard' : '/sign-in'}
-                onClick={() => setMobileOpen(false)}
-                className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
-              >
-                {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
-              </Link>
+          <div className='mt-auto flex flex-wrap items-center gap-2 border-t-2 border-[var(--pc-ink)] px-4 py-4'>
+            {showLanguageSwitcher && <LanguageSwitcher />}
+            {showThemeSwitch && <ThemeSwitch />}
+            {showNotifications && (
+              <NotificationPopover
+                open={notifications.popoverOpen}
+                onOpenChange={notifications.setPopoverOpen}
+                unreadCount={notifications.unreadCount}
+                activeTab={notifications.activeTab}
+                onTabChange={notifications.setActiveTab}
+                notice={notifications.notice}
+                announcements={notifications.announcements}
+                loading={notifications.loading}
+              />
             )}
           </div>
         </div>
@@ -431,9 +381,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       <Dialog
         open={!!authPromptTarget}
         onOpenChange={(open) => {
-          if (!open) {
-            closeAuthPrompt()
-          }
+          if (!open) closeAuthPrompt()
         }}
         title={t('Sign in required')}
         description={t('Please sign in to view {{module}}.', {
@@ -450,7 +398,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           </>
         }
       >
-        <div className='bg-muted/40 text-muted-foreground rounded-lg px-3 py-2 text-sm'>
+        <div className='border-2 border-[var(--pc-ink)] bg-[var(--pc-paper)] px-3 py-2 text-sm text-[var(--pc-ink)]'>
           {t('Redirecting to sign in in {{seconds}} seconds.', {
             seconds: authPromptSecondsLeft,
           })}
