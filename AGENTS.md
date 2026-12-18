@@ -44,6 +44,11 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 ## Rules
 
+### Branch workflow
+
+- `main` is reserved for synchronizing commits from the upstream fork project; do not commit project-specific changes to it.
+- Commit project-specific changes to `newapi`, the primary branch for development and future releases. Incorporate upstream updates from `main` into `newapi`.
+
 ### Common Code Quality
 
 - New code should stay direct and readable. Prefer early returns, clear branches, and well-named local variables to deep nesting or layered control flow.
