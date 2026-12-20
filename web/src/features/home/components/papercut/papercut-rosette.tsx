@@ -56,13 +56,6 @@ const VALLEY_ANGLES = [
   22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5,
 ] as const
 const DOT_ANGLES = Array.from({ length: 24 }, (_, index) => index * 15)
-const FRET_ANGLES = Array.from({ length: 16 }, (_, index) => index * 22.5)
-
-function getSceneAngle(scene: PapercutSceneId) {
-  if (scene === 'create') return -120
-  if (scene === 'code') return -240
-  return 0
-}
 
 function SceneIcon(props: { scene: PapercutSceneId }) {
   if (props.scene === 'chat') {
@@ -123,76 +116,18 @@ function SceneIcon(props: { scene: PapercutSceneId }) {
 }
 
 function SceneAtmosphere(props: { scene: PapercutSceneId }) {
-  const rotation = getSceneAngle(props.scene)
-
   return (
-    <>
-      <circle
-        cx='220'
-        cy='220'
-        r='218'
-        fill='none'
-        stroke='var(--pc-ink)'
-        strokeWidth='1.4'
-        strokeDasharray='2 12'
-        opacity={props.scene === 'chat' ? 0.2 : 0}
-        className='transition-opacity duration-200'
-      />
-      <g
-        transform={`rotate(${rotation} 220 220)`}
-        className='transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-      >
-        {props.scene === 'chat' && (
-          <g
-            fill='var(--pc-tomato)'
-            opacity='0.74'
-            transform='translate(220 220)'
-          >
-            {PETAL_ANGLES.map((angle) => (
-              <path
-                key={angle}
-                d='M-34 0H34C46 0 46-17 32-17C27-29 6-28 3-14C-4-25-22-27-28-14C-41-14-46 0-34 0Z'
-                transform={`rotate(${angle}) translate(0 -276)`}
-              />
-            ))}
-          </g>
-        )}
-        {props.scene === 'create' && (
-          <g
-            fill='var(--pc-mustard-deep)'
-            opacity='0.56'
-            transform='translate(220 220)'
-          >
-            {PETAL_ANGLES.map((angle) => (
-              <g key={angle} transform={`rotate(${angle}) translate(0 -274)`}>
-                <circle cx='0' cy='-10' r='7' />
-                <circle cx='10' cy='0' r='7' />
-                <circle cx='0' cy='10' r='7' />
-                <circle cx='-10' cy='0' r='7' />
-                <rect x='-4' y='-4' width='8' height='8' />
-              </g>
-            ))}
-          </g>
-        )}
-        {props.scene === 'code' && (
-          <g
-            fill='none'
-            stroke='var(--pc-sea)'
-            strokeWidth='3'
-            opacity='0.58'
-            transform='translate(220 220)'
-          >
-            {FRET_ANGLES.map((angle) => (
-              <path
-                key={angle}
-                d='M-10-5H10V6H-4V0H4'
-                transform={`rotate(${angle}) translate(0 -274)`}
-              />
-            ))}
-          </g>
-        )}
-      </g>
-    </>
+    <circle
+      cx='220'
+      cy='220'
+      r='218'
+      fill='none'
+      stroke='var(--pc-ink)'
+      strokeWidth='1.4'
+      strokeDasharray='2 12'
+      opacity={props.scene === 'chat' ? 0.2 : 0}
+      className='transition-opacity duration-200'
+    />
   )
 }
 
@@ -342,7 +277,7 @@ export function PapercutRosette(props: PapercutRosetteProps) {
       className='group/rosette relative aspect-square w-full select-none'
     >
       <svg
-        className='absolute inset-[-14%] size-[128%]'
+        className='absolute inset-0 size-full'
         viewBox='0 0 440 440'
         aria-hidden='true'
       >

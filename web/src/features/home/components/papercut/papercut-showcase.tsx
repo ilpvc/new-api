@@ -95,7 +95,7 @@ export function PapercutShowcase(props: PapercutShowcaseProps) {
   }
 
   return (
-    <div className='flex w-full flex-col items-center gap-2'>
+    <div className='pc-home-showcase flex w-full flex-col items-center gap-2'>
       <div
         aria-hidden='true'
         className='inline-flex h-8 items-center gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-paper-light)] px-3 font-mono text-[10px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase shadow-[2px_3px_0_rgba(23,37,33,0.22)]'
@@ -104,7 +104,7 @@ export function PapercutShowcase(props: PapercutShowcaseProps) {
         {t('Drag outer ring · Switch scene')}
       </div>
 
-      <div className='w-[min(86vw,clamp(340px,43svh,400px))] max-w-full'>
+      <div className='pc-home-stage max-w-full'>
         <PapercutRosette
           activeScene={props.activeScene}
           rotation={rotation}

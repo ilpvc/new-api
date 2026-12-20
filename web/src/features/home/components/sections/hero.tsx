@@ -17,12 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { useStatus } from '@/hooks/use-status'
 
 import type { PapercutSceneId } from '../papercut/papercut-scenes'
 import { PapercutShowcase } from '../papercut/papercut-showcase'
@@ -126,11 +125,7 @@ function SceneBackdrop(props: { scene: PapercutSceneId }) {
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
-  const { status } = useStatus()
   const [activeScene, setActiveScene] = useState<PapercutSceneId>('chat')
-  const docsUrl =
-    (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
-  const docsExternal = docsUrl.startsWith('http')
 
   useEffect(() => {
     document.body.dataset.scene = activeScene
@@ -139,35 +134,15 @@ export function Hero(props: HeroProps) {
     }
   }, [activeScene])
 
-  const docsButton = docsExternal ? (
-    <Button
-      variant='ghost'
-      className='h-11 gap-2 px-3 text-[13px] text-[var(--pc-ink)] hover:bg-[var(--pc-paper-deep)]'
-      render={<a href={docsUrl} target='_blank' rel='noopener noreferrer' />}
-    >
-      <BookOpen className='size-4' />
-      {t('Docs')}
-    </Button>
-  ) : (
-    <Button
-      variant='ghost'
-      className='h-11 gap-2 px-3 text-[13px] text-[var(--pc-ink)] hover:bg-[var(--pc-paper-deep)]'
-      render={<Link to={docsUrl} />}
-    >
-      <BookOpen className='size-4' />
-      {t('Docs')}
-    </Button>
-  )
-
   return (
     <section
       data-scene={activeScene}
-      className='relative isolate min-h-[100svh] overflow-hidden bg-[var(--pc-page-bg)] transition-colors duration-300'
+      className='pc-home relative isolate h-[100svh] overflow-hidden bg-[var(--pc-page-bg)] transition-colors duration-300'
     >
       <SceneBackdrop scene={activeScene} />
 
-      <div className='relative z-10 mx-auto grid min-h-[100svh] w-full max-w-[1500px] items-start gap-7 px-4 pt-20 pb-8 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(380px,500px)] min-[901px]:gap-10 min-[901px]:px-12 min-[901px]:pt-[96px] min-[901px]:pb-6 sm:px-8 sm:pt-24 xl:px-16'>
-        <div className='flex min-w-0 flex-col items-start min-[901px]:pt-10 min-[901px]:pr-4'>
+      <div className='pc-home-grid relative z-10 mx-auto grid h-full w-full max-w-[1500px] items-center gap-7 px-4 pt-20 pb-4 min-[901px]:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] min-[901px]:gap-10 min-[901px]:px-12 min-[901px]:pt-[90px] sm:px-8 xl:px-16'>
+        <div className='pc-home-copy flex min-w-0 flex-col items-start min-[901px]:pr-4'>
           <div className='inline-flex min-h-9 items-center gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] px-3 font-mono text-[10px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-colors duration-300'>
             <span className='inline-block size-1.5 bg-[var(--pc-tomato)]' />
             {t('One key. 40+ upstreams.')}
@@ -241,11 +216,10 @@ export function Hero(props: HeroProps) {
             >
               {t('View Pricing')}
             </Button>
-            {docsButton}
           </div>
         </div>
 
-        <div className='flex min-w-0 justify-center min-[901px]:justify-end'>
+        <div className='pc-home-visual flex min-w-0 justify-center'>
           <PapercutShowcase
             activeScene={activeScene}
             onActiveSceneChange={setActiveScene}

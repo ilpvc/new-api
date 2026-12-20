@@ -426,6 +426,53 @@ body.papercut-theme
   height: 212px;
 }
 
+.pc-home-stage {
+  width: min(86vw, clamp(240px, 36svh, 400px));
+}
+
+@media (max-width: 900px) {
+  .pc-home-grid {
+    align-content: center;
+    gap: 8px;
+  }
+
+  .pc-home-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .pc-home-copy ul,
+  .pc-home-copy ul + div {
+    justify-content: center;
+  }
+
+  .pc-home-copy h1 {
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    margin-top: 0.25rem;
+  }
+
+  .pc-home-copy p,
+  .pc-home-copy ul {
+    margin-top: 0.25rem;
+  }
+
+  .pc-home-copy ul + div {
+    margin-top: 0.5rem;
+  }
+
+  .pc-home-showcase {
+    gap: 2px;
+  }
+
+  .pc-home-stage {
+    width: min(48vw, 21svh, 240px);
+  }
+
+  .pc-home-showcase .pc-scene-exhibit {
+    zoom: 0.7;
+  }
+}
+
 @media (max-height: 760px), (max-width: 520px) {
   .pc-scene-exhibit {
     height: 194px;
