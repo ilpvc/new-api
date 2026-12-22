@@ -87,7 +87,7 @@ export function Hero(props: HeroProps) {
           />
         </g>
       </svg>
-      <div className='pc-public-shell relative flex min-h-svh flex-col pt-16 md:pt-[72px] lg:pt-[76px]'>
+      <div className='pc-public-shell relative flex min-h-svh flex-col pt-[var(--app-header-height,4.5rem)]'>
         <div className='grid flex-1 items-center gap-10 py-12 lg:grid-cols-2 lg:gap-12 lg:py-16'>
           <div className='min-w-0'>
             <p className='home-hero-eyebrow mb-5 text-xs font-semibold tracking-[0.14em] uppercase'>

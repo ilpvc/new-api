@@ -159,7 +159,7 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='pricing-papercut relative'>
-        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-16 pb-12 sm:px-6 sm:pb-14 md:pt-[72px] lg:pt-[76px] xl:px-8'>
+        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-[var(--app-header-height,4.5rem)] pb-12 sm:px-6 sm:pb-14 xl:px-8'>
           <div className='grid gap-5 xl:grid-cols-[296px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}

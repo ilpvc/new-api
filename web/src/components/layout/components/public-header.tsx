@@ -286,7 +286,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       >
         <div
           className={cn(
-            'pc-public-shell grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:h-[72px] lg:h-[76px]',
+            'grid h-[var(--app-header-height,4.5rem)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2.5 sm:px-4',
             links.length > 0 &&
               'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
           )}
@@ -384,7 +384,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         inert={!mobileOpen}
         aria-hidden={!mobileOpen}
         className={cn(
-          'border-border bg-background text-foreground fixed inset-0 z-40 flex flex-col border-t pt-16 transition-[opacity,visibility] duration-300 md:hidden',
+          'border-border bg-background text-foreground fixed inset-0 z-40 flex flex-col border-t pt-[var(--app-header-height,4.5rem)] transition-[opacity,visibility] duration-300 md:hidden',
           mobileOpen
             ? 'visible opacity-100'
             : 'invisible pointer-events-none opacity-0'

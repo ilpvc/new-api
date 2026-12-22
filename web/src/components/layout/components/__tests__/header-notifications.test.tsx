@@ -59,11 +59,17 @@ function renderPublicHeader(
 }
 
 describe('PublicHeader notifications', () => {
-  test('aligns the header content with the homepage shell container', () => {
+  test('uses the full viewport width and console header spacing', () => {
     renderPublicHeader()
 
     const header = screen.getByRole('banner')
-    expect(header.firstElementChild).toHaveClass('pc-public-shell')
+    expect(header.firstElementChild).toHaveClass(
+      'w-full',
+      'px-2.5',
+      'sm:px-4',
+      'h-[var(--app-header-height,4.5rem)]'
+    )
+    expect(header.firstElementChild).not.toHaveClass('pc-public-shell')
   })
 
   test('uses the shared page background on the homepage with sign-in and get-started actions', () => {
