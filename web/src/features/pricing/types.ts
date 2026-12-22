@@ -55,7 +55,15 @@ export type BillingPluginVariant = {
   billing_usage_examples?: BillingUsageExample[]
 }
 
+export type OfficialPrice = {
+  model_ratio?: number
+  model_price?: number
+  billing_mode?: string
+  billing_expr?: string
+}
+
 export type PricingModel = {
+  official_price?: OfficialPrice
   billing_plugin_variants?: BillingPluginVariant[]
   // Requests outside the plugin variants still pay the model-level price.
   ordinary_pricing?: boolean
@@ -136,6 +144,7 @@ export type PricingData = {
   supported_endpoint: Record<string, string>
   auto_groups: string[]
   model_order?: ModelOrder
+  official_prices?: Record<string, OfficialPrice>
 }
 
 export type TokenUnit = 'M' | 'K'

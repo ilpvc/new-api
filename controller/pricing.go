@@ -39,10 +39,24 @@ func filterPricingByUsableGroups(pricing []model.Pricing, usableGroup map[string
 	return filtered
 }
 
+// filterOfficialPricing keeps the public price reference aligned with the
+// models visible to this viewer. Names must match the preset exactly.
+func filterOfficialPricing(pricing []model.Pricing, official map[string]map[string]any) map[string]map[string]any {
+	filtered := make(map[string]map[string]any)
+	for _, item := range pricing {
+		if price, ok := official[item.ModelName]; ok {
+			filtered[item.ModelName] = price
+		}
+	}
+	return filtered
+}
+
 func GetPricing(c *gin.Context) {
 	userGroup := common.GetContextKeyString(c, constant.ContextKeyUserGroup)
 	usableGroup := service.GetUserUsableGroups(userGroup)
 	pricing := filterPricingByUsableGroups(model.GetPricing(), usableGroup)
+	official := GetOfficialPricing()
+	officialPrices := filterOfficialPricing(pricing, official.Prices)
 	groupRatio := ratio_setting.GetGroupRatioCopy()
 	for group := range groupRatio {
 		if _, ok := usableGroup[group]; !ok {
@@ -57,15 +71,18 @@ func GetPricing(c *gin.Context) {
 	}
 
 	c.JSON(200, gin.H{
-		"success":            true,
-		"data":               pricing,
-		"vendors":            model.GetVendors(),
-		"group_ratio":        groupRatio,
-		"usable_group":       usableGroup,
-		"supported_endpoint": model.GetSupportedEndpointMap(),
-		"auto_groups":        service.GetUserAutoGroup(userGroup),
-		"model_order":        service.BuildModelSquareOrder(pricing),
-		"pricing_version":    "a42d372ccf0b5dd13ecf71203521f9d2",
+		"success":                    true,
+		"data":                       pricing,
+		"official_prices":            officialPrices,
+		"official_prices_updated_at": official.UpdatedAt,
+		"official_prices_source":     official.Source,
+		"vendors":                    model.GetVendors(),
+		"group_ratio":                groupRatio,
+		"usable_group":               usableGroup,
+		"supported_endpoint":         model.GetSupportedEndpointMap(),
+		"auto_groups":                service.GetUserAutoGroup(userGroup),
+		"model_order":                service.BuildModelSquareOrder(pricing),
+		"pricing_version":            "a42d372ccf0b5dd13ecf71203521f9d2",
 	})
 }
 

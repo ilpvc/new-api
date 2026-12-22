@@ -31,7 +31,7 @@ vi.mock('@/hooks/use-top-nav-links', () => ({
 }))
 
 vi.mock('@/features/system-update/system-update-action', () => ({
-  SystemUpdateAction: () => null,
+  SystemUpdateAction: () => <span>Version display</span>,
 }))
 
 function renderPublicHeader(
@@ -63,6 +63,7 @@ describe('PublicHeader notifications', () => {
     renderPublicHeader()
 
     const header = screen.getByRole('banner')
+    expect(header).not.toHaveTextContent('Version display')
     expect(header.firstElementChild).toHaveClass(
       'w-full',
       'px-2.5',
@@ -90,7 +91,7 @@ describe('PublicHeader notifications', () => {
     )
   })
 
-  test('centers public navigation between the brand and actions on desktop', () => {
+  test('places desktop navigation with the actions at the right of the header', () => {
     renderPublicHeader({
       navLinks: [{ title: 'Pricing', href: '/pricing' }],
     })
@@ -98,9 +99,9 @@ describe('PublicHeader notifications', () => {
     const desktopNavigation = screen.getAllByRole('navigation', {
       name: 'Home',
     })[0]
-    expect(desktopNavigation).toHaveClass('justify-center')
-    expect(desktopNavigation.parentElement).toHaveClass(
-      'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+    expect(desktopNavigation.parentElement).toHaveClass('justify-self-end')
+    expect(desktopNavigation.parentElement?.parentElement).toHaveClass(
+      'grid-cols-[minmax(0,1fr)_auto]'
     )
   })
 
@@ -159,6 +160,7 @@ describe('AppHeader notifications', () => {
       </QueryClientProvider>
     )
 
+    expect(screen.getByRole('banner')).not.toHaveTextContent('Version display')
     await user.click(screen.getByRole('button', { name: 'Notifications' }))
 
     expect(await screen.findByRole('note')).toHaveTextContent('Usage notice')

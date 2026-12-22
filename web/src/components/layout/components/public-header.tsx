@@ -28,7 +28,6 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
@@ -233,7 +232,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       'inline-flex items-center justify-center rounded-none font-medium whitespace-nowrap transition-colors',
       mode === 'overlay'
         ? overlayClass
-        : 'min-h-10 px-2.5 text-[12px] sm:px-3 sm:text-[13px]',
+        : 'min-h-10 px-2 text-sm sm:px-3 sm:text-base',
       stateClass,
       mode === 'mobile' &&
         index === 2 &&
@@ -284,13 +283,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           props.className
         )}
       >
-        <div
-          className={cn(
-            'grid h-[var(--app-header-height,4.5rem)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2.5 sm:px-4',
-            links.length > 0 &&
-              'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
-          )}
-        >
+        <div className='grid h-[var(--app-header-height,4.5rem)] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2.5 sm:px-4'>
           <div className='flex min-w-0 items-center gap-1.5 sm:gap-2'>
             <Link
               to={homeUrl}
@@ -304,7 +297,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               >
                 {logoContent}
               </span>
-              <span className='text-foreground max-w-[5.5rem] truncate text-[13px] leading-none font-semibold sm:max-w-[14rem] sm:text-sm'>
+              <span className='text-foreground max-w-[5.5rem] truncate text-sm leading-none font-semibold sm:max-w-[14rem] sm:text-base'>
                 {loading ? (
                   <Skeleton className='h-4 w-20 rounded-none' />
                 ) : (
@@ -312,27 +305,21 @@ export function PublicHeader(props: PublicHeaderProps) {
                 )}
               </span>
             </Link>
-            {!isHomePage && (
-              <span className='hidden sm:inline-flex'>
-                <SystemUpdateAction presentation='version' />
-              </span>
-            )}
           </div>
 
-          {links.length > 0 && (
-            <nav
-              aria-label={t('Home')}
-              className='hidden items-center justify-center gap-1 md:flex'
-            >
-              {links.map((link, index) => renderLink(link, 'desktop', index))}
-            </nav>
-          )}
-
           <div className='flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2'>
+            {links.length > 0 && (
+              <nav
+                aria-label={t('Home')}
+                className='hidden items-center gap-1 md:flex'
+              >
+                {links.map((link, index) => renderLink(link, 'desktop', index))}
+              </nav>
+            )}
             {compactLinks.length > 0 && (
               <nav
                 aria-label={t('Home')}
-                className='flex items-center gap-0.5 md:hidden'
+                className='hidden items-center gap-0.5 sm:flex md:hidden'
               >
                 {compactLinks.map((link, index) =>
                   renderLink(link, 'mobile', index)

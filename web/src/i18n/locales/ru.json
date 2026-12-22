@@ -7918,6 +7918,11 @@
     "Manage models and channels in one place": "Управляйте моделями и каналами в одном месте",
     "From request to response": "От запроса до ответа",
     "One connection, a world of models": "Одно подключение — множество моделей",
-    "Build": "Создание"
+    "Build": "Создание",
+    "{{percent}}% of official price": "{{percent}}% официальной цены",
+    "Input price per 1M tokens": "Цена за 1 млн входных токенов",
+    "Our price: ¥{{price}}": "Наша цена: ¥{{price}}",
+    "Official price: ${{usd}} × 6.7 = ¥{{cny}}": "Официальная цена: ${{usd}} × 6,7 = ¥{{cny}}",
+    "Fixed exchange rate: 1 USD = 6.7 CNY": "Фиксированный курс: 1 USD = 6,7 CNY"
   }
 }

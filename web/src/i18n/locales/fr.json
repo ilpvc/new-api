@@ -7918,6 +7918,11 @@
     "Manage models and channels in one place": "Gérez les modèles et les canaux au même endroit",
     "From request to response": "De la requête à la réponse",
     "One connection, a world of models": "Une connexion, un monde de modèles",
-    "Build": "Créer"
+    "Build": "Créer",
+    "{{percent}}% of official price": "{{percent}} % du prix officiel",
+    "Input price per 1M tokens": "Prix d’entrée par million de tokens",
+    "Our price: ¥{{price}}": "Notre prix : ¥{{price}}",
+    "Official price: ${{usd}} × 6.7 = ¥{{cny}}": "Prix officiel : ${{usd}} × 6,7 = ¥{{cny}}",
+    "Fixed exchange rate: 1 USD = 6.7 CNY": "Taux fixe : 1 USD = 6,7 CNY"
   }
 }

@@ -55,6 +55,7 @@ export function usePricingData(enabled = true) {
         : undefined
       return {
         ...model,
+        official_price: data.official_prices?.[model.model_name],
         key: model.model_name,
         vendor_name: vendor?.name,
         vendor_icon: vendor?.icon,

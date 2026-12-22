@@ -36,6 +36,18 @@ type userModelsResponse struct {
 	Data    []string `json:"data"`
 }
 
+func TestOfficialPricingOnlyIncludesVisibleExactModels(t *testing.T) {
+	visible := []model.Pricing{{ModelName: "model-a"}, {ModelName: "model-b"}}
+	prices := map[string]map[string]any{
+		"model-a":        {"model_ratio": 0.5},
+		"model-b-latest": {"model_ratio": 1.0},
+		"hidden-model":   {"model_price": 2.0},
+	}
+
+	assert.Equal(t, map[string]map[string]any{"model-a": {"model_ratio": 0.5}}, filterOfficialPricing(visible, prices))
+	assert.Empty(t, filterOfficialPricing(visible, nil))
+}
+
 func setupModelListControllerTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 

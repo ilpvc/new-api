@@ -72,7 +72,7 @@ export function SystemBrand(props: SystemBrandProps) {
             className='size-6 rounded-none object-contain'
           />
         </div>
-        <span className='text-foreground max-w-[12rem] truncate text-sm font-semibold max-[359px]:hidden'>
+        <span className='text-foreground max-w-[12rem] truncate text-base font-semibold max-[359px]:hidden'>
           {name}
         </span>
       </Link>

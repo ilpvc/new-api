@@ -107,7 +107,7 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
               (!external &&
                 (pathname === href || pathname.startsWith(`${href}/`)))
             const linkClassName = cn(
-              'inline-flex h-9 items-center rounded-none px-3 text-sm font-medium transition-colors',
+              'inline-flex h-9 items-center rounded-none px-3 text-base font-medium transition-colors',
               active
                 ? 'bg-muted text-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'

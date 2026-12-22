@@ -7918,6 +7918,11 @@
     "Manage models and channels in one place": "Quản lý mô hình và kênh tại một nơi",
     "From request to response": "Từ yêu cầu đến phản hồi",
     "One connection, a world of models": "Một kết nối, muôn vàn mô hình",
-    "Build": "Xây dựng"
+    "Build": "Xây dựng",
+    "{{percent}}% of official price": "{{percent}}% giá chính thức",
+    "Input price per 1M tokens": "Giá mỗi triệu token đầu vào",
+    "Our price: ¥{{price}}": "Giá của chúng tôi: ¥{{price}}",
+    "Official price: ${{usd}} × 6.7 = ¥{{cny}}": "Giá chính thức: ${{usd}} × 6,7 = ¥{{cny}}",
+    "Fixed exchange rate: 1 USD = 6.7 CNY": "Tỷ giá cố định: 1 USD = 6,7 CNY"
   }
 }

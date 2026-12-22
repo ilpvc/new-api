@@ -7918,6 +7918,11 @@
     "Manage models and channels in one place": "集中管理模型與渠道",
     "From request to response": "從請求到回應",
     "One connection, a world of models": "一次連接，暢享多種模型",
-    "Build": "建構"
+    "Build": "建構",
+    "{{percent}}% of official price": "官方價的 {{percent}}%",
+    "Input price per 1M tokens": "每百萬輸入 token 價格",
+    "Our price: ¥{{price}}": "本站價格：¥{{price}}",
+    "Official price: ${{usd}} × 6.7 = ¥{{cny}}": "官方價格：${{usd}} × 6.7 = ¥{{cny}}",
+    "Fixed exchange rate: 1 USD = 6.7 CNY": "固定匯率：1 美元 = 6.7 人民幣"
   }
 }
