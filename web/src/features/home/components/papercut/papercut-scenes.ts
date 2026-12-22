@@ -24,7 +24,6 @@ export interface PapercutScene {
   labelKey: string
   route: string
   endpoint: string
-  tag: string
   angle: number
 }
 
@@ -34,7 +33,6 @@ export const PAPERCUT_SCENES: readonly PapercutScene[] = [
     labelKey: 'Chat',
     route: 'ROUTE 01',
     endpoint: 'POST /v1/chat/completions',
-    tag: '话',
     angle: 0,
   },
   {
@@ -42,7 +40,6 @@ export const PAPERCUT_SCENES: readonly PapercutScene[] = [
     labelKey: 'Create',
     route: 'ROUTE 02',
     endpoint: 'POST /v1/images/generations',
-    tag: '画',
     angle: -120,
   },
   {
@@ -50,7 +47,6 @@ export const PAPERCUT_SCENES: readonly PapercutScene[] = [
     labelKey: 'Code',
     route: 'ROUTE 03',
     endpoint: 'POST /v1/responses',
-    tag: '码',
     angle: -240,
   },
 ] as const

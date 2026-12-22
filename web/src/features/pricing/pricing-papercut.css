@@ -19,16 +19,14 @@ For commercial licensing, please contact support@quantumnous.com
 
 .pricing-papercut [data-slot='tabs-list'] {
   height: auto;
-  border: 2px solid var(--border);
-  border-radius: 2px;
+  border: 1px solid var(--border);
   background: var(--secondary);
   padding: 3px;
 }
 
 .pricing-papercut [data-slot='tabs-trigger'] {
   min-height: 2.25rem;
-  border-radius: 2px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .pricing-papercut [data-slot='tabs-trigger'][data-active] {
@@ -40,15 +38,13 @@ For commercial licensing, please contact support@quantumnous.com
 
 .pricing-papercut [data-slot='toggle-group'] {
   overflow: hidden;
-  border: 2px solid var(--border);
-  border-radius: 2px;
+  border: 1px solid var(--border);
   background: var(--card);
-  box-shadow: 2px 3px 0 var(--pc-shadow-color);
+  box-shadow: none;
 }
 
 .pricing-papercut [data-slot='toggle-group-item'] {
   min-height: 2rem;
-  border-radius: 0;
 }
 
 .pricing-papercut [data-slot='toggle-group-item'][aria-pressed='true'],
@@ -57,24 +53,8 @@ For commercial licensing, please contact support@quantumnous.com
   color: var(--primary-foreground);
 }
 
-.pricing-papercut [data-slot='badge'] {
-  border-radius: 2px;
-}
-
-.pricing-papercut [data-slot='card'][data-pricing-card='true'] {
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
-}
-
 .pricing-papercut [data-slot='card'][data-pricing-card='true']:hover {
-  box-shadow: var(--pc-hard-shadow-hover);
-  transform: translate(-2px, -2px);
-}
-
-.pricing-papercut [data-slot='card'][data-pricing-card='true']:active {
-  box-shadow: var(--pc-hard-shadow-active);
-  transform: translate(2px, 2px);
+  border-color: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

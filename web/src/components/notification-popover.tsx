@@ -17,10 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
-import { Bell, Megaphone } from 'lucide-react'
+import { Bell, Megaphone, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { RichContent } from '@/components/rich-content'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -328,7 +329,7 @@ export function NotificationPopover({
       <PopoverContent
         align='end'
         sideOffset={8}
-        className='w-[min(26rem,calc(100vw-1rem))] gap-3 p-3'
+        className='w-[min(36rem,calc(100vw-1rem))] gap-3 p-3'
       >
         <PopoverHeader className='gap-1 px-1'>
           <PopoverTitle>{t('System Announcements')}</PopoverTitle>
@@ -336,6 +337,16 @@ export function NotificationPopover({
             {t('Latest platform updates and notices')}
           </p>
         </PopoverHeader>
+
+        <Alert role='note'>
+          <ShieldAlert aria-hidden='true' />
+          <AlertTitle>{t('Usage notice')}</AlertTitle>
+          <AlertDescription>
+            {t(
+              'Illegal use is strictly prohibited. Users must ensure their requests are lawful. Violations will result in account suspension. All pornography and violence are prohibited. This service is intended for users outside mainland China; please ensure that your use complies with local laws.'
+            )}
+          </AlertDescription>
+        </Alert>
 
         <Tabs
           value={activeTab}

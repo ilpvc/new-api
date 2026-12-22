@@ -1,0 +1,160 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+
+import { SidebarProvider } from '@/components/ui/sidebar'
+import { STATUS_QUERY_KEY } from '@/lib/status-query'
+
+import { AppHeader } from '../app-header'
+import { PublicHeader } from '../public-header'
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: (props: { to: string; children?: React.ReactNode }) => (
+    <a href={props.to}>{props.children}</a>
+  ),
+  useNavigate: () => vi.fn(),
+  useRouterState: () => ({ location: { pathname: '/' } }),
+}))
+
+vi.mock('@/hooks/use-system-config', () => ({
+  useSystemConfig: () => ({
+    systemName: 'New API',
+    logo: '/logo.png',
+    loading: false,
+    logoLoaded: true,
+  }),
+}))
+
+vi.mock('@/hooks/use-top-nav-links', () => ({
+  useTopNavLinks: () => [],
+}))
+
+vi.mock('@/features/system-update/system-update-action', () => ({
+  SystemUpdateAction: () => null,
+}))
+
+function renderPublicHeader(
+  props: Partial<React.ComponentProps<typeof PublicHeader>> = {}
+) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  client.setQueryData(['notice'], { success: true, data: '' })
+  client.setQueryData(STATUS_QUERY_KEY, {
+    announcements_enabled: true,
+    announcements: [],
+  })
+
+  return render(
+    <QueryClientProvider client={client}>
+      <PublicHeader
+        showThemeSwitch={false}
+        showLanguageSwitcher={false}
+        showAuthButtons={false}
+        {...props}
+      />
+    </QueryClientProvider>
+  )
+}
+
+describe('PublicHeader notifications', () => {
+  test('aligns the header content with the homepage shell container', () => {
+    renderPublicHeader()
+
+    const header = screen.getByRole('banner')
+    expect(header.firstElementChild).toHaveClass('pc-public-shell')
+  })
+
+  test('uses the shared page background on the homepage with sign-in and get-started actions', () => {
+    renderPublicHeader({ showAuthButtons: true })
+
+    expect(screen.getByRole('banner')).toHaveAttribute(
+      'data-surface',
+      'homepage'
+    )
+    expect(screen.getByRole('banner')).toHaveClass('bg-background')
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in'
+    )
+    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
+      'href',
+      '/sign-up'
+    )
+  })
+
+  test('centers public navigation between the brand and actions on desktop', () => {
+    renderPublicHeader({
+      navLinks: [{ title: 'Pricing', href: '/pricing' }],
+    })
+
+    const desktopNavigation = screen.getAllByRole('navigation', {
+      name: 'Home',
+    })[0]
+    expect(desktopNavigation).toHaveClass('justify-center')
+    expect(desktopNavigation.parentElement).toHaveClass(
+      'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+    )
+  })
+
+  test('mounts one notification trigger when switching between desktop and mobile navigation', async () => {
+    const user = userEvent.setup()
+    renderPublicHeader()
+
+    expect(
+      screen.getAllByRole('button', { name: 'Notifications' })
+    ).toHaveLength(1)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Toggle navigation menu' })
+    )
+
+    expect(
+      screen.getAllByRole('button', { name: 'Notifications' })
+    ).toHaveLength(1)
+  })
+
+  test('opens the notification popover from the mobile header', async () => {
+    const user = userEvent.setup()
+    renderPublicHeader()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Toggle navigation menu' })
+    )
+    await user.click(screen.getByRole('button', { name: 'Notifications' }))
+
+    expect(await screen.findByRole('note')).toHaveTextContent('Usage notice')
+  })
+})
+
+describe('AppHeader notifications', () => {
+  test('opens the notification popover from the console header', async () => {
+    const user = userEvent.setup()
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    client.setQueryData(['notice'], { success: true, data: '' })
+    client.setQueryData(STATUS_QUERY_KEY, {
+      announcements_enabled: true,
+      announcements: [],
+    })
+
+    render(
+      <QueryClientProvider client={client}>
+        <SidebarProvider>
+          <AppHeader
+            showTopNav={false}
+            showSearch={false}
+            showConfigDrawer={false}
+            showProfileDropdown={false}
+          />
+        </SidebarProvider>
+      </QueryClientProvider>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Notifications' }))
+
+    expect(await screen.findByRole('note')).toHaveTextContent('Usage notice')
+  })
+})

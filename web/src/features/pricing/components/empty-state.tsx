@@ -32,15 +32,15 @@ export function EmptyState(props: EmptyStateProps) {
   const hasSearch = Boolean(props.searchQuery?.trim())
 
   return (
-    <div className='border-border bg-card flex min-h-[360px] flex-col items-center justify-center border-2 border-dashed px-6 py-12 text-center shadow-[var(--pc-hard-shadow)]'>
-      <div className='relative mb-5 size-20' aria-hidden='true'>
-        <div className='border-border bg-primary absolute inset-2 border-2 shadow-[var(--pc-hard-shadow)]' />
-        <div className='border-border bg-background absolute inset-0 flex items-center justify-center border-2'>
-          <Search className='text-primary size-9' />
-        </div>
+    <div className='border-border bg-card flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center'>
+      <div
+        className='bg-muted text-muted-foreground mb-5 flex size-12 items-center justify-center rounded-full'
+        aria-hidden='true'
+      >
+        <Search className='size-5' />
       </div>
 
-      <h3 className='pc-display text-foreground mb-2 text-2xl'>
+      <h3 className='text-foreground mb-2 text-lg font-semibold tracking-tight'>
         {t('No models found')}
       </h3>
 

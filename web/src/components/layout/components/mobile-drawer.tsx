@@ -263,7 +263,7 @@ export function MobileDrawer({
 
               {/* Navigation links */}
               <motion.div
-                className='border-border mb-4 flex flex-col rounded-md border text-sm'
+                className='border-border mb-4 flex flex-col rounded-none border text-sm'
                 variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
               >
                 {loading ? (

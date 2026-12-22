@@ -177,7 +177,7 @@ export function UptimeStatusRow(props: {
   return (
     <div
       className={cn(
-        'border-border bg-card flex flex-wrap items-center gap-3 border-2 px-3 py-2 sm:gap-4 sm:px-4',
+        'border-border bg-card flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 sm:gap-4 sm:px-4',
         props.className
       )}
     >

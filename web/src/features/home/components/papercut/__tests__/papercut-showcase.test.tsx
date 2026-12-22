@@ -16,10 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import type { PapercutSceneId } from '../papercut-scenes'
 import { PapercutShowcase } from '../papercut-showcase'
@@ -30,7 +36,12 @@ function ShowcaseHarness() {
 }
 
 describe('paper-cut scene showcase', () => {
-  test('selecting a scene tab updates the selected tab and labelled panel', async () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  test('selecting a request example updates its selected tab and endpoint details', async () => {
     const user = userEvent.setup()
     render(<ShowcaseHarness />)
 
@@ -46,22 +57,40 @@ describe('paper-cut scene showcase', () => {
       'true'
     )
     expect(screen.getByRole('tabpanel', { name: 'Code' })).toBeVisible()
-    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '2')
+    expect(
+      within(screen.getByRole('tabpanel')).getByText(/responses.create/)
+    ).toBeVisible()
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument()
   })
 
-  test('the rosette slider supports keyboard scene changes', async () => {
+  test('arrow keys switch the focused API example tab', async () => {
     const user = userEvent.setup()
     render(<ShowcaseHarness />)
 
-    const slider = screen.getByRole('slider')
-    slider.focus()
+    const chatTab = screen.getByRole('tab', { name: 'Chat' })
+    chatTab.focus()
     await user.keyboard('{ArrowRight}')
 
-    expect(slider).toHaveAttribute('aria-valuenow', '1')
-    expect(slider).toHaveAttribute(
-      'aria-valuetext',
-      'Create, POST /v1/images/generations'
+    expect(screen.getByRole('tab', { name: 'Create' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Create' })).toHaveAttribute(
+      'aria-selected',
+      'true'
     )
     expect(screen.getByRole('tabpanel', { name: 'Create' })).toBeVisible()
+  })
+
+  test('copy button passes the active request example to the clipboard', () => {
+    const clipboardWrite = vi.fn().mockResolvedValue(undefined)
+    render(<ShowcaseHarness />)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: clipboardWrite },
+      configurable: true,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+
+    expect(clipboardWrite).toHaveBeenCalledWith(
+      expect.stringContaining('/v1/chat/completions')
+    )
   })
 })

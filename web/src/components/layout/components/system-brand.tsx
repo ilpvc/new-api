@@ -65,14 +65,14 @@ export function SystemBrand(props: SystemBrandProps) {
           'focus-visible:ring-ring/40 focus-visible:ring-2'
         )}
       >
-        <div className='pc-panel flex size-10 shrink-0 items-center justify-center rounded-full p-1 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5'>
+        <div className='border-border bg-card flex size-9 shrink-0 items-center justify-center rounded-none border p-1.5'>
           <img
             src={logo}
             alt={t('Logo')}
-            className='size-7 rounded-full object-contain brightness-50 contrast-125 grayscale dark:brightness-200'
+            className='size-6 rounded-none object-contain'
           />
         </div>
-        <span className='pc-mono max-w-[12rem] truncate text-sm font-extrabold tracking-[0.08em] uppercase max-[359px]:hidden'>
+        <span className='text-foreground max-w-[12rem] truncate text-sm font-semibold max-[359px]:hidden'>
           {name}
         </span>
       </Link>
@@ -87,18 +87,18 @@ export function SystemBrand(props: SystemBrandProps) {
           className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
           render={<div />}
         >
-          <div className='pc-panel flex aspect-square size-10 items-center justify-center overflow-hidden rounded-full p-1'>
+          <div className='border-border bg-card flex aspect-square size-9 items-center justify-center overflow-hidden rounded-none border p-1.5'>
             <img
               src={logo}
               alt={t('Logo')}
-              className='size-full rounded-full object-contain brightness-50 contrast-125 grayscale dark:brightness-200'
+              className='size-full rounded-none object-contain'
             />
           </div>
           <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='pc-mono truncate font-extrabold tracking-[0.06em] uppercase'>
+            <span className='text-foreground truncate text-sm font-semibold'>
               {name}
             </span>
-            <span className='text-muted-foreground truncate font-mono text-xs'>
+            <span className='text-muted-foreground truncate text-xs'>
               {version}
             </span>
           </div>

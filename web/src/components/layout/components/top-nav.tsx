@@ -97,10 +97,7 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
 
       {/* 桌面端水平导航 */}
       <nav
-        className={cn(
-          'hidden items-center gap-1 rounded-[2px] border-2 border-border bg-card p-1 shadow-[var(--pc-hard-shadow)] lg:flex',
-          className
-        )}
+        className={cn('hidden items-center gap-1 lg:flex', className)}
         {...props}
       >
         {normalizedLinks.map(
@@ -110,10 +107,10 @@ export function TopNav({ className, links, ...props }: TopNavProps) {
               (!external &&
                 (pathname === href || pathname.startsWith(`${href}/`)))
             const linkClassName = cn(
-              'inline-flex h-10 items-center rounded-[2px] px-3 text-sm font-bold transition-colors',
+              'inline-flex h-9 items-center rounded-none px-3 text-sm font-medium transition-colors',
               active
-                ? 'bg-primary text-primary-foreground'
-                : 'text-foreground hover:bg-secondary'
+                ? 'bg-muted text-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )
 
             return external ? (

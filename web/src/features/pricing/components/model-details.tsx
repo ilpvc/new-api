@@ -116,7 +116,11 @@ import { ModelDetailsPerformance } from './model-details-performance'
 // ----------------------------------------------------------------------------
 
 function SectionTitle(props: { children: React.ReactNode }) {
-  return <h2 className='pc-kicker text-primary mb-3'>{props.children}</h2>
+  return (
+    <h2 className='text-muted-foreground mb-3 text-xs font-medium'>
+      {props.children}
+    </h2>
+  )
 }
 
 function DynamicPriceEntryLabel(props: { entry: DynamicPriceEntry }) {
@@ -141,7 +145,7 @@ function UnconfiguredTaskPricingNotice(props: { model: PricingModel }) {
   const enumFields = getTaskEnumFields(props.model.billing_usage_schema)
 
   return (
-    <div className='border-border bg-background flex flex-col gap-3 border-2 p-3'>
+    <div className='border-border bg-background flex flex-col gap-3 rounded-lg border p-3'>
       <p className='text-muted-foreground text-sm'>
         {t(
           'This model is billed by usage, but the administrator has not configured its pricing yet.'
@@ -282,7 +286,7 @@ function OverviewSummaryGrid(props: { model: PricingModel }) {
   const avgLatency = summary?.avg_latency_ms ?? 0
 
   return (
-    <div className='border-border bg-background sm:divide-border grid overflow-hidden border-2 sm:grid-cols-3 sm:divide-x-2'>
+    <div className='border-border bg-background sm:divide-border grid overflow-hidden rounded-lg border sm:grid-cols-3 sm:divide-x'>
       <OverviewMetric
         icon={Timer}
         label='TPS'
@@ -428,7 +432,7 @@ function ModelBackendQuickStats(props: { model: PricingModel }) {
   if (stats.length === 0) return null
 
   return (
-    <div className='border-border bg-border grid grid-cols-2 gap-0.5 overflow-hidden border-2 @md/details:grid-cols-3 @2xl/details:grid-cols-5'>
+    <div className='border-border bg-border grid grid-cols-2 gap-px overflow-hidden rounded-lg border @md/details:grid-cols-3 @2xl/details:grid-cols-5'>
       {stats.map((stat) => {
         const Icon = stat.icon
         return (
@@ -474,7 +478,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
       <SectionTitle>
         {t('Capabilities')} / {t('Supported modalities')}
       </SectionTitle>
-      <div className='pc-panel grid gap-3 p-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
+      <div className='border-border bg-card grid gap-3 rounded-lg border p-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
         {capabilities.length > 0 ? (
           <CatalogPillList
             items={capabilities.map((capability) =>
@@ -490,7 +494,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
         {(inputModalities.length > 0 || outputModalities.length > 0) && (
           <div className='grid gap-2 sm:grid-cols-2'>
             {inputModalities.length > 0 && (
-              <div className='border-border bg-background flex items-center justify-between gap-3 border-2 px-3 py-2'>
+              <div className='border-border bg-background flex items-center justify-between gap-3 rounded-lg border px-3 py-2'>
                 <span className='text-muted-foreground text-xs font-medium'>
                   {t('Input')}
                 </span>
@@ -500,7 +504,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
               </div>
             )}
             {outputModalities.length > 0 && (
-              <div className='border-border bg-background flex items-center justify-between gap-3 border-2 px-3 py-2'>
+              <div className='border-border bg-background flex items-center justify-between gap-3 rounded-lg border px-3 py-2'>
                 <span className='text-muted-foreground text-xs font-medium'>
                   {t('Output')}
                 </span>
@@ -575,7 +579,7 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   return (
     <section>
       <SectionTitle>{t('Model')}</SectionTitle>
-      <div className='border-border bg-border grid grid-cols-1 gap-0.5 overflow-hidden border-2 sm:grid-cols-2'>
+      <div className='border-border bg-border grid grid-cols-1 gap-px overflow-hidden rounded-lg border sm:grid-cols-2'>
         {cells}
       </div>
     </section>
@@ -605,15 +609,15 @@ function ModelHeader(props: { model: PricingModel }) {
   const initial = model.model_name?.charAt(0).toUpperCase() || '?'
 
   return (
-    <header className='border-border border-b-2 pb-4'>
+    <header className='border-border border-b pb-4'>
       <div className='flex items-center gap-3'>
         <span
           aria-hidden='true'
-          className='border-border bg-secondary flex size-12 shrink-0 items-center justify-center border-2 font-mono text-base font-bold shadow-[var(--pc-hard-shadow)]'
+          className='border-border bg-muted flex size-11 shrink-0 items-center justify-center rounded-lg border text-base font-medium'
         >
           {modelIcon || initial}
         </span>
-        <h1 className='min-w-0 font-mono text-xl font-bold tracking-tight break-all sm:text-2xl'>
+        <h1 className='min-w-0 text-xl font-semibold tracking-tight break-all sm:text-2xl'>
           {model.model_name}
         </h1>
         <CopyButton
@@ -627,7 +631,7 @@ function ModelHeader(props: { model: PricingModel }) {
       </div>
       <div className='mt-2 flex flex-wrap items-center gap-1.5 text-xs'>
         {model.vendor_name && (
-          <span className='text-muted-foreground font-mono text-[11px] tracking-[0.06em] uppercase'>
+          <span className='text-muted-foreground text-xs'>
             {model.vendor_name}
           </span>
         )}
@@ -1240,9 +1244,9 @@ function ProviderGroupPricingSection(
             return (
               <div
                 key={group}
-                className='border-border overflow-hidden border-2'
+                className='border-border overflow-hidden rounded-lg border'
               >
-                <div className='bg-secondary border-border flex items-center justify-between gap-3 border-b-2 px-3 py-2'>
+                <div className='bg-muted border-border flex items-center justify-between gap-3 border-b px-3 py-2'>
                   <GroupBadge group={group} size='sm' />
                   <span className='text-muted-foreground font-mono text-xs'>
                     {ratio}x
@@ -1557,7 +1561,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         <TabsContent value='overview' className='space-y-6 outline-none'>
           <OverviewSummaryGrid model={props.model} />
 
-          <section className='pc-panel space-y-5 p-4'>
+          <section className='border-border bg-card space-y-5 rounded-lg border p-4'>
             <SectionTitle>{t('Pricing')}</SectionTitle>
             {showBasePrices && (
               <PriceSection

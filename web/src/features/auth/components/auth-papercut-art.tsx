@@ -16,85 +16,121 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-const PETAL_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
-const DOT_ANGLES = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+const LEFT_NODES = [76, 164, 252]
+const RIGHT_NODES = [110, 218]
 
 export function AuthPapercutArt() {
   return (
     <svg
-      viewBox='0 0 520 520'
-      className='h-auto w-full max-w-[430px]'
+      viewBox='0 0 520 330'
+      className='h-auto w-full'
       fill='none'
       aria-hidden='true'
     >
-      <g stroke='var(--pc-ink)' strokeWidth='3' strokeLinejoin='round'>
-        {PETAL_ANGLES.map((angle) => (
-          <g key={angle} transform={`rotate(${angle} 260 260)`}>
-            <path
-              d='M260 38C304 93 319 155 260 194C201 155 216 93 260 38Z'
-              fill='var(--pc-tomato)'
-            />
-            <path
-              d='M260 80C282 111 286 144 260 166C234 144 238 111 260 80Z'
-              fill='var(--pc-paper-deep)'
-              stroke='none'
-            />
-            <circle
-              cx='260'
-              cy='57'
-              r='5'
-              fill='var(--pc-paper-light)'
-              stroke='none'
-            />
-          </g>
-        ))}
+      <g
+        stroke='var(--primary)'
+        strokeOpacity='0.45'
+        strokeWidth='1.5'
+        strokeLinecap='square'
+        strokeLinejoin='miter'
+      >
+        <path d='M174 76H198V164H222' />
+        <path d='M174 164H222' />
+        <path d='M174 252H198V164H222' />
+        <path d='M298 164H322V110H350' />
+        <path d='M298 164H322V218H350' />
       </g>
 
-      <g fill='var(--pc-mustard)' stroke='var(--pc-ink)' strokeWidth='2.5'>
-        {DOT_ANGLES.map((angle) => (
-          <g key={angle} transform={`rotate(${angle} 260 260)`}>
-            <path d='M260 137L272 149L260 161L248 149Z' />
-          </g>
-        ))}
+      {LEFT_NODES.map((y) => (
+        <g key={`model-${y}`}>
+          <rect
+            x='56'
+            y={y - 18}
+            width='118'
+            height='36'
+            fill='var(--card)'
+            stroke='var(--border)'
+          />
+          <rect
+            x='67'
+            y={y - 7}
+            width='14'
+            height='14'
+            fill='var(--muted)'
+            stroke='var(--primary)'
+          />
+          <rect
+            x='92'
+            y={y - 6}
+            width='52'
+            height='4'
+            fill='var(--muted-foreground)'
+            opacity='0.55'
+          />
+          <rect
+            x='92'
+            y={y + 3}
+            width='32'
+            height='3'
+            fill='var(--muted-foreground)'
+            opacity='0.3'
+          />
+        </g>
+      ))}
+
+      <rect x='222' y='126' width='76' height='76' fill='var(--primary)' />
+      <g
+        stroke='var(--background)'
+        strokeWidth='2'
+        strokeLinecap='square'
+        strokeLinejoin='miter'
+      >
+        <path d='M260 164V142' />
+        <path d='M260 164H242V178' />
+        <path d='M260 164H278V178' />
+      </g>
+      <g fill='var(--background)'>
+        <rect x='256' y='138' width='8' height='8' />
+        <rect x='238' y='174' width='8' height='8' />
+        <rect x='274' y='174' width='8' height='8' />
       </g>
 
-      <circle
-        cx='260'
-        cy='260'
-        r='112'
-        fill='var(--pc-paper-light)'
-        stroke='var(--pc-ink)'
-        strokeWidth='3'
-      />
-      <circle
-        cx='260'
-        cy='260'
-        r='93'
-        fill='var(--pc-paper-deep)'
-        stroke='var(--pc-tomato)'
-        strokeWidth='3'
-        strokeDasharray='4 7'
-      />
-      <circle
-        cx='260'
-        cy='260'
-        r='74'
-        fill='var(--pc-paper-light)'
-        stroke='var(--pc-ink)'
-        strokeWidth='3'
-      />
-      <path
-        d='M260 222C241 222 227 236 227 254C227 269 236 281 249 286L239 314H281L271 286C284 281 293 269 293 254C293 236 279 222 260 222Z'
-        fill='var(--pc-tomato)'
-        stroke='var(--pc-ink)'
-        strokeWidth='3'
-        strokeLinejoin='round'
-      />
-      <circle cx='260' cy='253' r='12' fill='var(--pc-paper-light)' />
-      <path
-        d='M256 262H264L268 298H252L256 262Z'
-        fill='var(--pc-paper-light)'
-      />
+      {RIGHT_NODES.map((y) => (
+        <g key={`client-${y}`}>
+          <rect
+            x='350'
+            y={y - 18}
+            width='116'
+            height='36'
+            fill='var(--card)'
+            stroke='var(--border)'
+          />
+          <rect
+            x='366'
+            y={y - 7}
+            width='14'
+            height='14'
+            fill='var(--muted)'
+            stroke='var(--primary)'
+          />
+          <rect
+            x='390'
+            y={y - 5}
+            width='50'
+            height='4'
+            fill='var(--muted-foreground)'
+            opacity='0.55'
+          />
+          <rect
+            x='390'
+            y={y + 3}
+            width='30'
+            height='3'
+            fill='var(--muted-foreground)'
+            opacity='0.3'
+          />
+        </g>
+      ))}
     </svg>
   )
 }

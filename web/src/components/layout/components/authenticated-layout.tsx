@@ -44,7 +44,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
       <SearchProvider>
         <SidebarProvider
           defaultOpen={defaultOpen}
-          className='papercut-console bg-background relative flex-col'
+          className='bg-background relative flex-col'
         >
           <SkipToMain />
           <AppHeader />
@@ -60,40 +60,6 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
                 'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
               )}
             >
-              <div
-                aria-hidden='true'
-                className='pointer-events-none absolute inset-0 overflow-hidden'
-              >
-                <svg
-                  viewBox='0 0 520 520'
-                  className='absolute -right-32 -bottom-36 size-[min(70vw,520px)] text-[var(--pc-paper-deep)] opacity-65'
-                  fill='none'
-                >
-                  <circle
-                    cx='260'
-                    cy='260'
-                    r='214'
-                    stroke='currentColor'
-                    strokeWidth='44'
-                    strokeDasharray='42 28'
-                  />
-                  <circle
-                    cx='260'
-                    cy='260'
-                    r='156'
-                    stroke='currentColor'
-                    strokeWidth='18'
-                    strokeDasharray='10 18'
-                  />
-                  <circle
-                    cx='260'
-                    cy='260'
-                    r='92'
-                    stroke='currentColor'
-                    strokeWidth='30'
-                  />
-                </svg>
-              </div>
               {props.children ?? <AnimatedOutlet />}
             </SidebarInset>
           </div>

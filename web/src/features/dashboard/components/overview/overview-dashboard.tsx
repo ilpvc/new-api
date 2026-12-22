@@ -172,52 +172,6 @@ function buildCurlCommand(args: {
   ].join('\n')
 }
 
-function SetupGuideBackdrop(props: { compact?: boolean }) {
-  return (
-    <div
-      className={cn(
-        'pointer-events-none absolute inset-y-0 right-0 overflow-hidden',
-        props.compact ? 'w-1/2 opacity-45' : 'w-[62%] opacity-65'
-      )}
-      aria-hidden='true'
-    >
-      <svg
-        viewBox='0 0 640 380'
-        preserveAspectRatio='xMaxYMid slice'
-        className='absolute inset-0 h-full w-full text-[var(--pc-paper-deep)]'
-        fill='none'
-      >
-        <circle
-          cx='520'
-          cy='96'
-          r='132'
-          stroke='currentColor'
-          strokeWidth='28'
-          strokeDasharray='46 24'
-        />
-        <circle
-          cx='520'
-          cy='96'
-          r='76'
-          stroke='currentColor'
-          strokeWidth='12'
-        />
-        <path
-          d='M400 50 520-70 640 50 520 170Z'
-          fill='var(--pc-tomato)'
-          opacity='.28'
-        />
-        <path
-          d='M50 302h430M50 326h290'
-          stroke='currentColor'
-          strokeWidth='7'
-          strokeDasharray='3 17'
-        />
-      </svg>
-    </div>
-  )
-}
-
 function StartStepItem(props: {
   step: StartStep
   index: number
@@ -236,7 +190,7 @@ function StartStepItem(props: {
       )}
       <span
         className={cn(
-          'bg-background relative z-10 flex size-8 shrink-0 items-center justify-center rounded-[2px] border-2 border-border',
+          'bg-background relative z-10 flex size-8 shrink-0 items-center justify-center rounded-md border border-border',
           props.step.completed && 'border-success/30 bg-success/10'
         )}
       >
@@ -248,10 +202,10 @@ function StartStepItem(props: {
 
       <Link
         to={props.step.to}
-        className='bg-card hover:bg-secondary focus-visible:ring-ring border-border flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[2px] border-2 px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2'
+        className='bg-card hover:bg-secondary focus-visible:ring-ring border-border flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2'
       >
         <span className='flex min-w-0 items-start gap-2.5'>
-          <span className='bg-secondary border-border mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[2px] border-2'>
+          <span className='bg-secondary border-border mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border'>
             <Icon className='size-3.5' aria-hidden='true' />
           </span>
           <span className='flex min-w-0 flex-col gap-0.5'>
@@ -326,16 +280,7 @@ function RequestPreview(props: {
       transition={MOTION_TRANSITION.slow}
       className='pc-panel bg-card relative overflow-hidden p-3'
     >
-      {!shouldReduceMotion && (
-        <motion.div
-          className='pointer-events-none absolute top-0 left-0 h-1 w-1/3 bg-[var(--pc-mustard)]'
-          animate={{ x: ['-100%', '100%'] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-          aria-hidden='true'
-        />
-      )}
-
-      <div className='border-border flex items-center justify-between gap-3 border-b-2 pb-3'>
+      <div className='border-border flex items-center justify-between gap-3 border-b pb-3'>
         <div className='flex min-w-0 items-center gap-2'>
           <IconBadge tone='info'>
             <TerminalSquare />
@@ -370,7 +315,7 @@ function RequestPreview(props: {
         )}
       </div>
 
-      <div className='bg-secondary border-border my-3 border-2 p-3 font-mono text-xs'>
+      <div className='bg-secondary border-border my-3 rounded-md border p-3 font-mono text-xs'>
         <div className='mb-2 flex items-center gap-1.5'>
           <span className='bg-destructive size-2 rounded-full' />
           <span className='bg-warning size-2 rounded-full' />
@@ -396,7 +341,7 @@ function RequestPreview(props: {
           return (
             <div
               key={signal.label}
-              className='bg-background border-border flex items-center justify-between gap-3 border-2 px-3 py-2'
+              className='bg-background border-border flex items-center justify-between gap-3 rounded-md border px-3 py-2'
             >
               <span className='flex min-w-0 items-center gap-2'>
                 <IconBadge tone={signal.tone} size='xs'>
@@ -426,7 +371,7 @@ function QuickActionItem(props: { action: QuickAction }) {
       className='h-auto min-h-11 justify-start px-3 py-3 text-left'
       render={<Link to={props.action.to} />}
     >
-      <span className='bg-secondary border-border flex size-9 shrink-0 items-center justify-center border-2'>
+      <span className='bg-secondary border-border flex size-9 shrink-0 items-center justify-center rounded-md border'>
         <Icon className='size-4' aria-hidden='true' />
       </span>
       <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
@@ -649,7 +594,6 @@ export function OverviewDashboard() {
               <CardStaggerContainer className='grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]'>
                 <CardStaggerItem className='pc-panel h-full overflow-hidden'>
                   <div className='relative h-full overflow-hidden p-4 sm:p-5'>
-                    <SetupGuideBackdrop />
                     <div className='relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]'>
                       <div className='flex min-w-0 flex-col gap-5'>
                         <div className='flex flex-wrap items-start justify-between gap-3'>
@@ -688,7 +632,7 @@ export function OverviewDashboard() {
                           </div>
                         </div>
 
-                        <ol className='bg-background border-border border-2 p-2'>
+                        <ol className='bg-background border-border rounded-lg border p-2'>
                           {startSteps.map((step, index) => (
                             <StartStepItem
                               key={step.title}
@@ -732,10 +676,9 @@ export function OverviewDashboard() {
             <CardStaggerContainer>
               <CardStaggerItem className='pc-panel overflow-hidden'>
                 <div className='relative overflow-hidden px-4 py-3 sm:px-5'>
-                  <SetupGuideBackdrop compact />
                   <div className='relative flex flex-wrap items-center justify-between gap-3'>
                     <div className='flex min-w-0 items-center gap-3'>
-                      <span className='bg-card border-border flex size-9 shrink-0 items-center justify-center border-2'>
+                      <span className='bg-card border-border flex size-9 shrink-0 items-center justify-center rounded-md border'>
                         <Check
                           className='text-success size-4'
                           aria-hidden='true'
@@ -746,7 +689,7 @@ export function OverviewDashboard() {
                           <h3 className='truncate text-sm font-semibold'>
                             {t('Setup guide')}
                           </h3>
-                          <span className='bg-card text-muted-foreground border-border rounded-[2px] border-2 px-2 py-0.5 text-xs'>
+                          <span className='bg-secondary text-muted-foreground border-border rounded-md border px-2 py-0.5 text-xs'>
                             {t('Setup progress: {{completed}}/{{total}}', {
                               completed: completedStepCount,
                               total: startSteps.length,

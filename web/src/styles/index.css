@@ -28,8 +28,9 @@ For commercial licensing, please contact support@quantumnous.com
 @import '@fontsource-variable/lora';
 
 @import './theme.css';
-@import './theme-presets.css';
+@import './theme-presets.css' layer(theme-presets);
 @import './papercut.css';
+@import './home-enterprise.css';
 
 @layer base {
   :root {
@@ -240,7 +241,7 @@ For commercial licensing, please contact support@quantumnous.com
 
   &::-webkit-scrollbar-thumb {
     background-color: transparent;
-    border-radius: 4px;
+    border-radius: 0;
   }
 
   &:hover::-webkit-scrollbar-thumb {

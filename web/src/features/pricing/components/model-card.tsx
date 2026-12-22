@@ -275,18 +275,10 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       data-pricing-card='true'
       className='relative h-full min-w-0 gap-0 py-0'
     >
-      <div
-        aria-hidden='true'
-        className='bg-primary border-border flex h-5 items-center gap-1.5 border-b-2 px-4'
-      >
-        <span className='bg-primary-foreground h-1.5 w-1.5 rotate-45' />
-        <span className='bg-primary-foreground h-1.5 w-1.5 rotate-45 opacity-70' />
-        <span className='bg-primary-foreground h-1.5 w-1.5 rotate-45 opacity-40' />
-      </div>
       <CardHeader className='flex flex-row items-start gap-3 px-4 pt-4 pb-3'>
         <div
           aria-hidden
-          className='border-border bg-secondary flex size-11 shrink-0 items-center justify-center border-2 shadow-[var(--pc-hard-shadow)]'
+          className='border-border bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg border'
         >
           {modelIcon || (
             <span className='text-muted-foreground text-sm font-bold'>
@@ -296,14 +288,14 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         </div>
         <div className='min-w-0 flex-1'>
           <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-bold [overflow-wrap:anywhere]'
+            className='line-clamp-2 text-[15px] leading-snug font-medium [overflow-wrap:anywhere]'
             title={props.model.model_name}
           >
             {props.model.model_name}
           </h3>
           {props.model.vendor_name && (
             <p
-              className='text-muted-foreground mt-1 truncate font-mono text-[11px] tracking-[0.06em] uppercase'
+              className='text-muted-foreground mt-1 truncate text-xs'
               title={props.model.vendor_name}
             >
               {props.model.vendor_name}
@@ -313,7 +305,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <CopyButton
           value={props.model.model_name}
           tooltip={t('Copy model name')}
-          className='size-11'
+          className='size-9'
           iconClassName='size-3.5'
         />
       </CardHeader>
@@ -343,7 +335,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         <div
           role='group'
           aria-label={t('Pricing')}
-          className='border-border mt-auto flex min-w-0 flex-col gap-2 border-t-2 pt-3'
+          className='border-border mt-auto flex min-w-0 flex-col gap-2 border-t pt-3'
         >
           <ModelBillingModeBadge model={props.model} appearance='caption' />
           {dynamicSummary?.providerCount && (
@@ -409,13 +401,13 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           </dl>
         )}
       </CardContent>
-      <CardFooter className='border-border bg-background/40 mt-auto border-t-2 px-4 py-3'>
+      <CardFooter className='border-border bg-muted/30 mt-auto border-t px-4 py-3'>
         <ModelPerfBadge perf={props.perf} className='flex-1'>
           <Button
             variant='ghost'
             size='sm'
             onClick={() => props.onClick(props.model.model_name || '')}
-            className='text-primary hover:bg-primary hover:text-primary-foreground min-h-11 shrink-0 font-mono text-xs font-bold tracking-wide uppercase'
+            className='text-primary hover:bg-primary hover:text-primary-foreground min-h-9 shrink-0 gap-1 text-xs font-medium'
           >
             {t('Details')}
             <ChevronRight aria-hidden className='size-3.5' />

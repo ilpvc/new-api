@@ -61,7 +61,7 @@ function FooterLinkItem(props: { link: FooterLink }) {
         href={props.link.href}
         target='_blank'
         rel='noopener noreferrer'
-        className='text-sm text-[var(--pc-ink-soft)] transition-colors duration-200 hover:text-[var(--pc-ink)]'
+        className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
       >
         {label}
       </a>
@@ -71,7 +71,7 @@ function FooterLinkItem(props: { link: FooterLink }) {
   return (
     <Link
       to={props.link.href}
-      className='text-sm text-[var(--pc-ink-soft)] transition-colors duration-200 hover:text-[var(--pc-ink)]'
+      className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
     >
       {label}
     </Link>
@@ -113,7 +113,7 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
           )}
           <Link
             to={item.href}
-            className='transition-colors duration-200 hover:text-[var(--pc-ink)]'
+            className='hover:text-foreground transition-colors duration-200'
           >
             {item.label}
           </Link>
@@ -128,13 +128,13 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
 function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
   const { t } = useTranslation()
   const content = (
-    <span className='text-[var(--pc-ink-soft)]'>
+    <span className='text-muted-foreground'>
       &copy; {props.currentYear}{' '}
       <a
         href='https://github.com/QuantumNous/new-api'
         target='_blank'
         rel='noopener noreferrer'
-        className='font-medium text-[var(--pc-ink)] transition-colors hover:text-[var(--pc-tomato)]'
+        className='text-foreground hover:text-primary font-medium transition-colors'
       >
         {t('New API')}
       </a>
@@ -145,7 +145,7 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
     return content
   }
   return (
-    <div className='text-center text-xs text-[var(--pc-ink-soft)] sm:text-right'>
+    <div className='text-muted-foreground text-center text-xs sm:text-right'>
       {content}
     </div>
   )
@@ -228,18 +228,18 @@ export function Footer(props: FooterProps) {
     return (
       <footer
         className={cn(
-          'relative z-10 border-t-2 border-[var(--pc-ink)] bg-[var(--pc-paper)]',
+          'bg-background relative z-10 border-t border-border',
           props.className
         )}
       >
         <div className='mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6'>
-          <div className='pc-panel flex flex-col items-center justify-between gap-4 px-4 py-4 sm:flex-row sm:px-5'>
+          <div className='flex flex-col items-center justify-between gap-4 sm:flex-row'>
             <HtmlContent
               variant='embedded'
               content={footerHtml}
-              className='custom-footer min-w-0 text-center text-sm text-[var(--pc-ink-soft)] sm:text-left'
+              className='custom-footer text-muted-foreground min-w-0 text-center text-sm sm:text-left'
             />
-            <div className='flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t-2 border-[var(--pc-ink)] pt-4 text-xs text-[var(--pc-ink-soft)] sm:w-auto sm:justify-end sm:border-t-0 sm:border-l-2 sm:pt-0 sm:pl-5'>
+            <div className='text-muted-foreground border-border flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
               <LegalLinks />
               <ProjectAttribution currentYear={currentYear} inline />
             </div>
@@ -252,7 +252,7 @@ export function Footer(props: FooterProps) {
   return (
     <footer
       className={cn(
-        'relative z-10 border-t-2 border-[var(--pc-ink)] bg-[var(--pc-paper)]',
+        'bg-background relative z-10 border-t border-border',
         props.className
       )}
     >
@@ -261,18 +261,18 @@ export function Footer(props: FooterProps) {
           {/* Brand column */}
           <div className='shrink-0'>
             <Link to='/' className='group flex items-center gap-2.5'>
-              <span className='flex size-10 items-center justify-center rounded-full border-2 border-[var(--pc-ink)] bg-[var(--pc-paper-light)] p-1.5 shadow-[2px_3px_0_rgba(23,37,33,0.22)]'>
+              <span className='border-border bg-card flex size-9 items-center justify-center rounded-none border p-1.5'>
                 <img
                   src={displayLogo}
                   alt={displayName}
-                  className='size-full rounded-full object-contain brightness-50 contrast-125 grayscale'
+                  className='size-full rounded-none object-contain'
                 />
               </span>
-              <span className='font-mono text-sm font-black tracking-[0.08em] text-[var(--pc-ink)] uppercase'>
+              <span className='text-foreground text-sm font-semibold'>
                 {displayName}
               </span>
             </Link>
-            <p className='mt-3 max-w-[220px] text-xs leading-5 text-[var(--pc-ink-soft)]'>
+            <p className='text-muted-foreground mt-3 max-w-[220px] text-xs leading-5'>
               {t('Powerful API Management Platform')}
             </p>
           </div>
@@ -282,7 +282,7 @@ export function Footer(props: FooterProps) {
             <div className='grid grid-cols-3 gap-8 md:gap-16'>
               {displayColumns.map((column) => (
                 <div key={column.title}>
-                  <p className='pc-kicker mb-3 text-[var(--pc-tomato)]'>
+                  <p className='text-muted-foreground mb-3 text-xs font-medium'>
                     {t(column.title)}
                   </p>
                   <ul className='space-y-2.5'>
@@ -298,8 +298,8 @@ export function Footer(props: FooterProps) {
           )}
         </div>
 
-        <div className='mt-10 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t-2 border-dashed border-[var(--pc-ink)]/45 pt-5 sm:flex-row'>
-          <div className='flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[var(--pc-ink-soft)] sm:justify-start'>
+        <div className='border-border mt-10 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-5 sm:flex-row'>
+          <div className='text-muted-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
             <span>
               &copy; {currentYear} {displayName}.{' '}
               {props.copyright ?? t('footer.defaultCopyright')}

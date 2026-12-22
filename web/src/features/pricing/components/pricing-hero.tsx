@@ -18,8 +18,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/lib/utils'
-
 import { SearchBar } from './search-bar'
 
 export interface PricingHeroProps {
@@ -29,91 +27,44 @@ export interface PricingHeroProps {
   onClearSearch: () => void
 }
 
-function PaperCutRosette(props: { className?: string; mirrored?: boolean }) {
-  return (
-    <svg
-      aria-hidden='true'
-      viewBox='0 0 160 160'
-      className={cn(props.className, props.mirrored && '-scale-x-100')}
-    >
-      <circle
-        cx='80'
-        cy='80'
-        r='70'
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='2'
-        strokeDasharray='5 5'
-      />
-      {Array.from({ length: 8 }, (_, index) => (
-        <ellipse
-          key={index}
-          cx='80'
-          cy='34'
-          rx='14'
-          ry='31'
-          fill='currentColor'
-          transform={`rotate(${index * 45} 80 80)`}
-        />
-      ))}
-      <circle cx='80' cy='80' r='24' fill='var(--background)' />
-      <circle
-        cx='80'
-        cy='80'
-        r='18'
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='2'
-      />
-      {Array.from({ length: 8 }, (_, index) => (
-        <circle
-          key={index}
-          cx='80'
-          cy='18'
-          r='3'
-          fill='var(--background)'
-          transform={`rotate(${index * 45 + 22.5} 80 80)`}
-        />
-      ))}
-    </svg>
-  )
-}
-
 export function PricingHero(props: PricingHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <header className='relative isolate mx-auto mb-6 max-w-5xl px-2 pt-2 text-center sm:mb-9 sm:pt-5'>
-      <PaperCutRosette className='text-primary/20 pointer-events-none absolute top-0 left-0 hidden h-28 w-28 md:block lg:h-32 lg:w-32' />
-      <PaperCutRosette
-        mirrored
-        className='text-secondary-foreground/15 pointer-events-none absolute top-8 right-0 hidden h-24 w-24 md:block lg:h-28 lg:w-28'
-      />
+    <header className='mx-auto mb-8 max-w-6xl px-1 pt-1 sm:mb-10'>
+      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-end'>
+        <div>
+          <p className='text-muted-foreground inline-flex items-center gap-2 text-xs font-medium'>
+            <span
+              aria-hidden='true'
+              className='bg-foreground/60 size-1.5 rounded-full'
+            />
+            {t('Available Models')}
+          </p>
+          <h1 className='text-foreground mt-3 text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.04em]'>
+            {t('Model Square')}
+          </h1>
+        </div>
 
-      <div className='relative z-10 flex flex-col items-center'>
-        <p className='pc-kicker border-border bg-background text-foreground border-2 px-3 py-1.5 shadow-[var(--pc-hard-shadow)]'>
-          {t('Available Models')}
-        </p>
-        <h1 className='pc-display text-foreground mt-4 text-[clamp(2.8rem,6.5vw,5rem)]'>
-          {t('Model Square')}
-        </h1>
-        <p className='text-muted-foreground mx-auto mt-4 max-w-2xl text-sm leading-relaxed sm:text-base'>
-          {t(
-            'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-          )}
-        </p>
-        <p className='border-border bg-card mt-4 inline-flex min-h-9 items-center border-2 px-3 font-mono text-xs font-semibold shadow-[var(--pc-hard-shadow)]'>
-          {t('This site currently has {{count}} models enabled', {
-            count: props.modelCount,
-          })}
-        </p>
-        <SearchBar
-          value={props.searchInput}
-          onChange={props.onSearchChange}
-          onClear={props.onClearSearch}
-          placeholder={t('Search model name, provider, endpoint, or tag...')}
-          className='mt-5 w-full max-w-2xl text-left'
-        />
+        <div className='flex flex-col gap-3 lg:pb-1'>
+          <p className='text-muted-foreground max-w-2xl text-sm leading-6 sm:text-[15px]'>
+            {t(
+              'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
+            )}
+          </p>
+          <p className='text-muted-foreground text-xs'>
+            {t('This site currently has {{count}} models enabled', {
+              count: props.modelCount,
+            })}
+          </p>
+          <SearchBar
+            value={props.searchInput}
+            onChange={props.onSearchChange}
+            onClear={props.onClearSearch}
+            placeholder={t('Search model name, provider, endpoint, or tag...')}
+            className='mt-1 w-full text-left'
+          />
+        </div>
       </div>
     </header>
   )

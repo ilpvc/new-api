@@ -70,7 +70,7 @@ describe('AuthLayout', () => {
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 
-  it('keeps the decorative paper-cut artwork out of the accessibility tree', () => {
+  it('keeps the decorative gateway artwork out of the accessibility tree', () => {
     const { container } = renderAuthLayout()
 
     expect(container.querySelector('aside svg')).toHaveAttribute(

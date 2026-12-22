@@ -270,7 +270,7 @@ export function SummaryCards() {
             {items.map((it) => (
               <StaggerItem
                 key={it.key}
-                className='bg-background border-border border-2 px-2 py-2 sm:p-3'
+                className='bg-background border-border rounded-lg border px-2 py-2 sm:p-3'
               >
                 <StatCard
                   title={it.title}
@@ -288,32 +288,29 @@ export function SummaryCards() {
           </StaggerContainer>
         </div>
 
-        <div className='border-border flex flex-col justify-between gap-3 border-t-2 bg-[var(--pc-tomato)] p-3 text-[var(--pc-paper-light)] sm:gap-4 sm:p-5 xl:border-t-0 xl:border-l-2'>
+        <div className='bg-secondary border-border text-foreground flex flex-col justify-between gap-3 border-t p-3 sm:gap-4 sm:p-5 xl:border-t-0 xl:border-l'>
           <div className='flex flex-col gap-2 sm:gap-3'>
             <div className='flex items-center justify-between'>
-              <span className='text-xs font-bold text-[var(--pc-paper-light)]/80'>
+              <span className='text-muted-foreground text-xs font-medium'>
                 {t('Credit remaining')}
               </span>
               <span className='flex items-center gap-1.5'>
                 <span
-                  className={cn(
-                    'size-2 rotate-45 border border-[var(--pc-paper-light)]',
-                    healthCfg.dotClass
-                  )}
+                  className={cn('size-2 rounded-full', healthCfg.dotClass)}
                   aria-hidden='true'
                 />
-                <span className='text-[11px] font-bold text-[var(--pc-paper-light)]/85'>
+                <span className='text-muted-foreground text-[11px] font-semibold'>
                   {t(healthCfg.labelKey)}
                 </span>
               </span>
             </div>
 
-            <div className='pc-mono text-2xl font-extrabold tracking-tight sm:text-3xl'>
+            <div className='text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl'>
               {formatQuota(remainQuota)}
             </div>
 
             <div className='grid grid-cols-2 gap-2'>
-              <div className='border-border bg-card text-card-foreground border-2 px-2.5 py-2'>
+              <div className='border-border bg-card text-card-foreground rounded-md border px-2.5 py-2'>
                 <div className='text-muted-foreground flex items-center gap-1 text-[11px] leading-none font-semibold'>
                   <Flame className='size-3 shrink-0' aria-hidden='true' />
                   <span className='truncate'>{t('Last 24h usage')}</span>
@@ -322,7 +319,7 @@ export function SummaryCards() {
                   {formatQuota(recentUsage)}
                 </div>
               </div>
-              <div className='border-border bg-card text-card-foreground border-2 px-2.5 py-2'>
+              <div className='border-border bg-card text-card-foreground rounded-md border px-2.5 py-2'>
                 <div className='text-muted-foreground flex items-center gap-1 text-[11px] leading-none font-medium'>
                   {runwayDays !== null && runwayDays < 3 ? (
                     <TrendingDown
@@ -352,7 +349,7 @@ export function SummaryCards() {
 
           <Button
             variant='secondary'
-            className='justify-between text-[var(--pc-ink)]'
+            className='justify-between'
             render={<Link to='/wallet' />}
           >
             <span>{t('Wallet')}</span>

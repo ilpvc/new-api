@@ -25,7 +25,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        'bg-background sticky top-0 z-40 h-[var(--app-header-height,4.5rem)] w-full shrink-0 border-b-2 border-border',
+        'bg-background sticky top-0 z-40 h-[var(--app-header-height,4.5rem)] w-full shrink-0 border-b border-border',
         className
       )}
       {...props}
@@ -33,7 +33,7 @@ export function Header({ className, children, ...props }: HeaderProps) {
       <div className='flex h-full items-center gap-2 px-2.5 sm:gap-3 sm:px-4'>
         <SidebarTrigger
           variant='ghost'
-          className='hover:border-border hover:bg-card size-10 border-2 border-transparent'
+          className='hover:border-border hover:bg-muted size-9 rounded-none border border-transparent'
         />
         {children}
       </div>

@@ -30,11 +30,13 @@ import type { PricingModel } from '../types'
 
 function toolbarProps(): PricingToolbarProps {
   return {
+    searchInput: '',
+    onSearchChange: vi.fn(),
+    onClearSearch: vi.fn(),
     filteredCount: 2,
     totalCount: 2,
     sortBy: 'name',
     tokenUnit: 'M',
-    showRechargePrice: false,
     viewMode: 'card',
     quotaTypeFilter: 'all',
     endpointTypeFilter: 'all',
@@ -43,7 +45,6 @@ function toolbarProps(): PricingToolbarProps {
     tagFilter: 'all',
     onSortChange: vi.fn(),
     onTokenUnitChange: vi.fn(),
-    onRechargePriceChange: vi.fn(),
     onViewModeChange: vi.fn(),
     onQuotaTypeChange: vi.fn(),
     onEndpointTypeChange: vi.fn(),
@@ -62,6 +63,21 @@ function toolbarProps(): PricingToolbarProps {
 }
 
 describe('pricing controls', () => {
+  it('keeps search and display controls in the sticky toolbar below the header', async () => {
+    const props = toolbarProps()
+    const user = userEvent.setup()
+    render(<PricingToolbar {...props} />)
+
+    const search = screen.getByRole('textbox', { name: 'Search models' })
+    const toolbar = search.closest('.sticky')
+    expect(toolbar).toHaveClass('top-16', 'md:top-[72px]', 'lg:top-[76px]')
+    expect(
+      within(toolbar as HTMLElement).getByRole('group', { name: 'Token unit' })
+    ).toBeVisible()
+    await user.type(search, 'g')
+    expect(props.onSearchChange).toHaveBeenCalledWith('g')
+  })
+
   it.each<{
     name: string
     pricing: Partial<PricingModel>
@@ -316,23 +332,6 @@ describe('pricing controls', () => {
     await user.click(selected)
     expect(selected).toHaveAttribute('aria-pressed', 'true')
     expect(props.onTokenUnitChange).toHaveBeenCalledTimes(1)
-  })
-
-  it('changes the recharge display mode with an accessible selected state', async () => {
-    const props = toolbarProps()
-    const user = userEvent.setup()
-    const { rerender } = render(<PricingToolbar {...props} />)
-    await user.click(screen.getByRole('button', { name: 'Recharge' }))
-    expect(props.onRechargePriceChange).toHaveBeenCalledWith(true)
-    rerender(<PricingToolbar {...props} showRechargePrice />)
-    expect(screen.getByRole('button', { name: 'Recharge' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-    expect(screen.getByRole('button', { name: 'Standard' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
   })
 
   it('switches to table view with the keyboard and exposes the selected view', async () => {

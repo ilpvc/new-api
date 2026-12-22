@@ -1,0 +1,35 @@
+.home-ecosystem {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: end;
+  gap: 6px;
+  height: 190px;
+  overflow: visible;
+  pointer-events: none;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  .home-ecosystem {
+    height: 150px;
+  }
+}
+
+.home-ecosystem-ball,
+body.papercut-theme .home-ecosystem-ball {
+  display: flex;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 32% 25%, var(--card), var(--muted) 82%);
+  box-shadow:
+    inset -3px -4px 8px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 4px 9px color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--foreground);
+}

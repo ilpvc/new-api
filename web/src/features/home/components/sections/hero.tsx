@@ -17,215 +17,142 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowRight, BarChart3, Globe, Layers3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
-import type { PapercutSceneId } from '../papercut/papercut-scenes'
-import { PapercutShowcase } from '../papercut/papercut-showcase'
+import { HeroEcosystem } from '../hero-ecosystem'
+import { HeroGatewayDiagram } from '../hero-gateway-diagram'
+import { HeroHeadline } from '../hero-headline'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
 
-function SceneBackdrop(props: { scene: PapercutSceneId }) {
-  return (
-    <div
-      aria-hidden='true'
-      className='pointer-events-none absolute inset-0 overflow-hidden'
-    >
-      <svg
-        viewBox='0 0 1440 900'
-        preserveAspectRatio='xMaxYMid slice'
-        className='absolute inset-0 size-full'
-        fill='none'
-      >
-        <g
-          className='transition-opacity duration-300'
-          opacity={props.scene === 'chat' ? 1 : 0}
-        >
-          <g fill='var(--pc-tomato)' opacity='0.32'>
-            <path
-              d='M1060 176H1244C1268 176 1268 144 1240 144C1230 118 1186 120 1176 148C1160 126 1124 132 1114 154C1080 150 1062 172 1060 176Z'
-              transform='translate(24 12)'
-            />
-            <path
-              d='M1196 300H1388C1416 300 1414 264 1382 264C1374 236 1326 238 1314 268C1292 244 1252 252 1242 278C1216 272 1198 294 1196 300Z'
-              transform='translate(12 26)'
-            />
-            <path
-              d='M20 864H214C238 864 236 828 206 828C196 802 152 806 142 832C124 814 92 820 82 842C50 838 24 858 20 864Z'
-              opacity='0.7'
-            />
-          </g>
-          <g
-            stroke='var(--pc-tomato)'
-            strokeWidth='3'
-            opacity='0.34'
-            strokeLinejoin='miter'
-          >
-            <path d='M1370 8V78H1440M1402 8V46H1440M1370 42H1402' />
-          </g>
-        </g>
-
-        <g
-          className='transition-opacity duration-300'
-          opacity={props.scene === 'create' ? 1 : 0}
-        >
-          <g stroke='var(--pc-tomato)' strokeLinejoin='miter' opacity='0.34'>
-            <path
-              d='M1450 216C1418 188 1378 166 1336 150C1296 136 1256 130 1220 134C1194 137 1172 144 1156 154'
-              strokeWidth='10'
-            />
-            <path d='M1350 154C1342 142 1334 132 1322 124' strokeWidth='6' />
-            <path d='M1418 190C1432 224 1438 256 1432 292' strokeWidth='6' />
-          </g>
-          <g fill='var(--pc-tomato)' opacity='0.34'>
-            <circle cx='1372' cy='170' r='12' />
-            <circle cx='1298' cy='150' r='10' />
-            <circle cx='1384' cy='252' r='10' />
-            <circle cx='1336' cy='206' r='8' />
-          </g>
-          <g
-            fill='var(--pc-mustard)'
-            stroke='var(--pc-ink)'
-            strokeWidth='2'
-            opacity='0.45'
-            transform='translate(1280 180) rotate(12)'
-          >
-            <path d='M0 0C-40-45-78-27-52 6C-35 27-13 22 0 0Z' />
-            <path d='M4 2C45-42 80-20 50 10C32 28 12 22 4 2Z' />
-            <path d='M0 0C20 16 17 50-4 59C-23 44-23 20 0 0Z' />
-          </g>
-        </g>
-
-        <g
-          className='transition-opacity duration-300'
-          opacity={props.scene === 'code' ? 1 : 0}
-        >
-          <g stroke='var(--pc-sea)' strokeWidth='3' opacity='0.24' fill='none'>
-            <path d='M0 70H1440M0 140H1440M0 210H1440M0 280H1440M0 350H1440M0 420H1440M0 490H1440M0 560H1440M0 630H1440M0 700H1440M0 770H1440M0 840H1440' />
-            <path d='M90 0V900M180 0V900M270 0V900M360 0V900M450 0V900M540 0V900M630 0V900M720 0V900M810 0V900M900 0V900M990 0V900M1080 0V900M1170 0V900M1260 0V900M1350 0V900' />
-          </g>
-          <path
-            d='M1040 844H1440V892H1040ZM1072 826H1408V870H1072Z'
-            fill='none'
-            stroke='var(--pc-sea)'
-            strokeWidth='4'
-            opacity='0.28'
-          />
-        </g>
-      </svg>
-    </div>
-  )
-}
+const HERO_TRUST_ITEMS = [
+  { icon: Globe, label: 'Global Routing', description: 'Models & Routing' },
+  {
+    icon: Layers3,
+    label: 'Unified Management',
+    description: 'Manage models and channels in one place',
+  },
+  {
+    icon: BarChart3,
+    label: 'Real-Time Analytics',
+    description: 'Monitor balance, usage, and request volume',
+  },
+] as const
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
-  const [activeScene, setActiveScene] = useState<PapercutSceneId>('chat')
-
-  useEffect(() => {
-    document.body.dataset.scene = activeScene
-    return () => {
-      delete document.body.dataset.scene
-    }
-  }, [activeScene])
 
   return (
-    <section
-      data-scene={activeScene}
-      className='pc-home relative isolate h-[100svh] overflow-hidden bg-[var(--pc-page-bg)] transition-colors duration-300'
-    >
-      <SceneBackdrop scene={activeScene} />
-
-      <div className='pc-home-grid relative z-10 mx-auto grid h-full w-full max-w-[1500px] items-center gap-7 px-4 pt-20 pb-4 min-[901px]:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] min-[901px]:gap-10 min-[901px]:px-12 min-[901px]:pt-[90px] sm:px-8 xl:px-16'>
-        <div className='pc-home-copy flex min-w-0 flex-col items-start min-[901px]:pr-4'>
-          <div className='inline-flex min-h-9 items-center gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] px-3 font-mono text-[10px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-colors duration-300'>
-            <span className='inline-block size-1.5 bg-[var(--pc-tomato)]' />
-            {t('One key. 40+ upstreams.')}
-          </div>
-
-          <h1 className='pc-display mt-4 text-[clamp(2.85rem,6.6vw,5.4rem)] text-[var(--pc-ink)]'>
-            <span className='block'>{t('Many models')}</span>
-            <span className='relative mt-1 inline-block pr-6'>
-              <span
-                aria-hidden='true'
-                className='absolute inset-0 translate-x-[2px] translate-y-[3px] bg-[var(--pc-ink)]'
-                style={{
-                  clipPath:
-                    'polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%)',
-                }}
-              />
-              <span
-                className='relative block bg-[var(--pc-tomato)] px-3 pb-1 text-[var(--pc-paper-light)]'
-                style={{
-                  clipPath:
-                    'polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%)',
-                }}
-              >
-                {t('One entry')}
-              </span>
-            </span>
-          </h1>
-
-          <p className='mt-5 max-w-[38rem] text-[15px] leading-7 text-[var(--pc-ink-soft)] sm:text-base'>
-            <strong className='font-bold text-[var(--pc-ink)]'>
-              {t('One key. 40+ upstreams.')}
-            </strong>{' '}
-            {t('Calls, billing, and usage in one place.')}
-          </p>
-
-          <ul
-            aria-label={t('Core Features')}
-            className='mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-bold text-[var(--pc-ink)]'
+    <main className={cn('home-tidal-hero home-gateway-hero', props.className)}>
+      <svg
+        className='home-pigment'
+        viewBox='0 0 1440 800'
+        preserveAspectRatio='xMidYMid slice'
+        aria-hidden='true'
+        focusable='false'
+      >
+        <defs>
+          <filter
+            id='home-pigment-grain'
+            x='-30%'
+            y='-80%'
+            width='160%'
+            height='260%'
           >
-            {[
-              t('Load Balancing'),
-              t('Rate Limiting'),
-              t('Transparent Billing'),
-            ].map((item) => (
-              <li key={item} className='flex items-center gap-2'>
-                <span className='inline-block size-1.5 rotate-45 bg-[var(--pc-tomato)]' />
-                {item}
-              </li>
-            ))}
-          </ul>
-
-          <div className='mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3'>
-            <Button
-              className='h-12 gap-3 border-2 border-[var(--pc-ink)] bg-[var(--pc-tomato)] px-4 text-sm text-[var(--pc-paper-light)] hover:bg-[var(--pc-tomato-bright)]'
-              render={
-                <Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />
-              }
-            >
-              {props.isAuthenticated ? t('Go to Dashboard') : t('Get Started')}
-              <span
-                aria-hidden='true'
-                className='grid size-7 place-items-center rounded-full bg-[var(--pc-paper-light)] text-[var(--pc-tomato)]'
+            <feTurbulence
+              type='fractalNoise'
+              baseFrequency='.018 .09'
+              numOctaves='3'
+              seed='9'
+              result='noise'
+            />
+            <feDisplacementMap in='SourceGraphic' in2='noise' scale='90' />
+          </filter>
+        </defs>
+        <g filter='url(#home-pigment-grain)' opacity='.55'>
+          <path
+            fill='#dc999b'
+            d='M-100 180 C120 255 310 270 520 332 L760 390 535 455 C315 460 120 505 -100 590Z'
+          />
+          <path
+            fill='#96c6ae'
+            d='M1540 160 C1320 230 1130 276 920 337 L680 400 910 462 C1125 475 1325 525 1540 575Z'
+          />
+        </g>
+      </svg>
+      <div className='pc-public-shell relative flex min-h-svh flex-col pt-16 md:pt-[72px] lg:pt-[76px]'>
+        <div className='grid flex-1 items-center gap-10 py-12 lg:grid-cols-2 lg:gap-12 lg:py-16'>
+          <div className='min-w-0'>
+            <p className='home-hero-eyebrow mb-5 text-xs font-semibold tracking-[0.14em] uppercase'>
+              {t('Unified model gateway')}
+            </p>
+            <HeroHeadline />
+            <p className='home-hero-copy mt-6 max-w-xl text-base leading-7 text-pretty sm:text-lg'>
+              {t(
+                'Route, manage and scale the best AI models with simple APIs and complete control.'
+              )}
+            </p>
+            <div className='mt-8 flex flex-wrap gap-3'>
+              <Button
+                size='lg'
+                className='home-hero-primary-action h-11 px-6 font-semibold'
+                render={<Link to='/dashboard' />}
               >
-                <ArrowRight className='size-4' />
-              </span>
-            </Button>
-            <Button
-              variant='outline'
-              className='h-12 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] px-5 text-sm text-[var(--pc-ink)] transition-colors duration-300 hover:bg-[var(--pc-control-bg-hover)]'
-              render={<Link to='/pricing' />}
-            >
-              {t('View Pricing')}
-            </Button>
+                {t('Dashboard')}
+                <ArrowRight className='size-4' aria-hidden='true' />
+              </Button>
+              <Button
+                variant='outline'
+                size='lg'
+                className='home-hero-secondary-action h-11 px-6'
+                render={<Link to='/pricing' />}
+              >
+                {t('Model Square')}
+              </Button>
+            </div>
+            <div className='home-api-example mt-8 inline-flex max-w-full items-center gap-3 border px-4 py-3 font-mono text-xs sm:text-sm'>
+              <span>POST</span>
+              <code className='min-w-0 break-all'>/v1/chat/completions</code>
+            </div>
+          </div>
+          <div className='flex min-w-0 justify-center'>
+            <HeroGatewayDiagram />
           </div>
         </div>
-
-        <div className='pc-home-visual flex min-w-0 justify-center'>
-          <PapercutShowcase
-            activeScene={activeScene}
-            onActiveSceneChange={setActiveScene}
-          />
-        </div>
+        <HeroEcosystem />
+        <ul
+          aria-label={t('Platform capabilities')}
+          className='home-hero-trust grid gap-6 border-t border-current/15 py-7 text-sm sm:grid-cols-3 sm:gap-8 sm:py-9'
+        >
+          {HERO_TRUST_ITEMS.map((item) => {
+            const Icon = item.icon
+            return (
+              <li key={item.label} className='flex items-start gap-3'>
+                <Icon
+                  className='home-hero-trust-icon size-5 shrink-0'
+                  strokeWidth={1.7}
+                  aria-hidden='true'
+                />
+                <div>
+                  <p className='home-capability-title font-semibold'>
+                    {t(item.label)}
+                  </p>
+                  <p className='mt-1 text-xs leading-5'>
+                    {t(item.description)}
+                  </p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       </div>
-    </section>
+    </main>
   )
 }

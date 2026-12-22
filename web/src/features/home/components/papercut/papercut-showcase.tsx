@@ -16,64 +16,56 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/lib/utils'
+import { CopyButton } from '@/components/copy-button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-import { PapercutExhibits } from './papercut-exhibits'
-import { PapercutRosette } from './papercut-rosette'
 import {
-  nearestEquivalentAngle,
   PAPERCUT_SCENES,
+  PYTHON_QUICKSTART,
   type PapercutSceneId,
 } from './papercut-scenes'
 
 interface PapercutShowcaseProps {
   activeScene: PapercutSceneId
   onActiveSceneChange: (scene: PapercutSceneId) => void
+  baseUrl?: string
 }
 
-function sceneIndex(scene: PapercutSceneId): number {
-  return PAPERCUT_SCENES.findIndex((item) => item.id === scene)
+const REQUEST_EXAMPLES: Record<PapercutSceneId, string> = {
+  chat: [
+    'curl https://api.example.com/v1/chat/completions \\',
+    '  -H "Authorization: Bearer $NEW_API_KEY" \\',
+    '  -H "Content-Type: application/json" \\',
+    `  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"Hello"}]}'`,
+  ].join('\n'),
+  create: [
+    'curl https://api.example.com/v1/images/generations \\',
+    '  -H "Authorization: Bearer $NEW_API_KEY" \\',
+    '  -H "Content-Type: application/json" \\',
+    `  -d '{"model":"dall-e-3","prompt":"A paper lantern"}'`,
+  ].join('\n'),
+  code: PYTHON_QUICKSTART,
 }
 
 export function PapercutShowcase(props: PapercutShowcaseProps) {
   const { t } = useTranslation()
-  const [rotation, setRotation] = useState(
-    PAPERCUT_SCENES[sceneIndex(props.activeScene)]?.angle ?? 0
-  )
-  const [dragging, setDragging] = useState(false)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const fallbackBaseUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/v1`
+      : 'https://api.example.com/v1'
+  const resolvedBaseUrl = props.baseUrl ?? fallbackBaseUrl
 
-  const activeIndex = Math.max(sceneIndex(props.activeScene), 0)
-  const activeDefinition = PAPERCUT_SCENES[activeIndex]
-
-  const selectScene = useCallback(
-    (sceneId: PapercutSceneId, previewRotation?: number) => {
-      const scene = PAPERCUT_SCENES.find((item) => item.id === sceneId)
-      if (!scene) return
-
-      const reference =
-        previewRotation === undefined ? rotation : previewRotation
-      setRotation(nearestEquivalentAngle(scene.angle, reference))
-      props.onActiveSceneChange(sceneId)
-    },
-    [props, rotation]
-  )
-
-  const stepScene = useCallback(
-    (direction: number) => {
-      const nextIndex =
-        (activeIndex + direction + PAPERCUT_SCENES.length) %
-        PAPERCUT_SCENES.length
-      selectScene(PAPERCUT_SCENES[nextIndex].id)
-    },
-    [activeIndex, selectScene]
-  )
+  const buildExample = (sceneId: PapercutSceneId) =>
+    REQUEST_EXAMPLES[sceneId]
+      .replaceAll('https://api.example.com/v1', resolvedBaseUrl)
+      .replaceAll('https://your-domain.example/v1', resolvedBaseUrl)
 
   const handleTabKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
+    event: React.KeyboardEvent<HTMLButtonElement>,
     index: number
   ) => {
     let nextIndex = index
@@ -91,82 +83,83 @@ export function PapercutShowcase(props: PapercutShowcaseProps) {
 
     event.preventDefault()
     tabRefs.current[nextIndex]?.focus()
-    selectScene(PAPERCUT_SCENES[nextIndex].id)
+    props.onActiveSceneChange(PAPERCUT_SCENES[nextIndex].id)
   }
 
   return (
-    <div className='pc-home-showcase flex w-full flex-col items-center gap-2'>
-      <div
-        aria-hidden='true'
-        className='inline-flex h-8 items-center gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-paper-light)] px-3 font-mono text-[10px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase shadow-[2px_3px_0_rgba(23,37,33,0.22)]'
+    <section
+      aria-label={t('Code samples')}
+      className='pc-home-showcase border-border border-t-primary bg-card w-full overflow-hidden border border-t-2 text-left'
+    >
+      <Tabs
+        value={props.activeScene}
+        onValueChange={(value) => {
+          const selectedScene = PAPERCUT_SCENES.find(
+            (scene) => scene.id === value
+          )
+          if (selectedScene) props.onActiveSceneChange(selectedScene.id)
+        }}
+        className='gap-0'
       >
-        <span className='text-sm leading-none'>↻</span>
-        {t('Drag outer ring · Switch scene')}
-      </div>
+        <div className='border-border flex flex-col gap-1 border-b px-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
+          <span className='text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase'>
+            {t('API Requests')}
+          </span>
+          <TabsList
+            variant='line'
+            aria-label={t('Code samples')}
+            className='h-auto gap-5 bg-transparent p-0 sm:gap-6'
+          >
+            {PAPERCUT_SCENES.map((scene, index) => (
+              <TabsTrigger
+                key={scene.id}
+                ref={(element) => {
+                  tabRefs.current[index] = element
+                }}
+                value={scene.id}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className='h-9 flex-none px-0.5 text-[13px]'
+              >
+                {t(scene.labelKey)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
-      <div className='pc-home-stage max-w-full'>
-        <PapercutRosette
-          activeScene={props.activeScene}
-          rotation={rotation}
-          dragging={dragging}
-          onDraggingChange={setDragging}
-          onRotationPreview={setRotation}
-          onSceneCommit={selectScene}
-          onSceneStep={stepScene}
-          onSceneSelect={(scene) => selectScene(scene)}
-        />
-      </div>
+        {PAPERCUT_SCENES.map((scene) => {
+          const sceneExample = buildExample(scene.id)
 
-      <div
-        aria-live='polite'
-        className='flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 text-center font-mono text-[12px] leading-5 text-[var(--pc-ink)]'
-      >
-        <span className='font-bold'>{activeDefinition.route}</span>
-        <span aria-hidden='true'>·</span>
-        <span>{t(activeDefinition.labelKey)}</span>
-        <span aria-hidden='true'>/</span>
-        <code>{activeDefinition.endpoint}</code>
-        <span aria-hidden='true'>/</span>
-        <span className='font-bold text-[var(--pc-tomato)]'>
-          {t('40+ upstreams → 1 key')}
-        </span>
-      </div>
-
-      <div
-        role='tablist'
-        aria-label={`${t('Chat')} / ${t('Create')} / ${t('Code')}`}
-        className='flex items-center gap-1.5'
-      >
-        {PAPERCUT_SCENES.map((scene, index) => {
-          const selected = scene.id === props.activeScene
           return (
-            <button
+            <TabsContent
               key={scene.id}
-              ref={(element) => {
-                tabRefs.current[index] = element
-              }}
-              id={`papercut-tab-${scene.id}`}
-              type='button'
-              role='tab'
-              aria-selected={selected}
-              aria-controls='papercut-scene-panel'
-              tabIndex={selected ? 0 : -1}
-              onClick={() => selectScene(scene.id)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={cn(
-                'h-11 min-w-[58px] border-2 border-[var(--pc-ink)] px-3 text-[13px] font-bold transition-colors',
-                selected
-                  ? 'bg-[var(--pc-ink)] text-[var(--pc-paper-light)]'
-                  : 'bg-[var(--pc-paper-light)] text-[var(--pc-ink)] hover:bg-[var(--pc-paper-deep)]'
-              )}
+              value={scene.id}
+              id={`papercut-scene-panel-${scene.id}`}
+              aria-label={t(scene.labelKey)}
+              className='bg-muted/30'
             >
-              {t(scene.labelKey)}
-            </button>
+              <div className='border-border/70 flex items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-5'>
+                <code className='text-muted-foreground min-w-0 truncate font-mono text-[11px]'>
+                  {scene.endpoint}
+                </code>
+                <CopyButton
+                  value={sceneExample}
+                  variant='ghost'
+                  size='sm'
+                  aria-label={t('Copy')}
+                  className='size-8 shrink-0'
+                  iconClassName='size-3.5'
+                />
+              </div>
+              <pre
+                className='text-foreground/80 max-h-[220px] overflow-auto px-4 py-4 font-mono text-[11px] leading-[1.75] whitespace-pre sm:px-5 sm:text-xs'
+                tabIndex={0}
+              >
+                <code>{sceneExample}</code>
+              </pre>
+            </TabsContent>
           )
         })}
-      </div>
-
-      <PapercutExhibits activeScene={props.activeScene} dragging={dragging} />
-    </div>
+      </Tabs>
+    </section>
   )
 }

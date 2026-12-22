@@ -730,7 +730,7 @@ function AuthSection() {
   return (
     <section>
       <SectionTitle icon={KeyRound}>{t('Authentication')}</SectionTitle>
-      <div className='border-border bg-card flex items-start gap-2 border-2 p-3'>
+      <div className='border-border bg-card flex items-start gap-2 rounded-lg border p-3'>
         <ChevronRight className='text-muted-foreground mt-0.5 size-3.5 shrink-0' />
         <div className='space-y-1.5 text-xs leading-relaxed'>
           <p>
@@ -783,7 +783,7 @@ function SectionTitle(props: {
 }) {
   const Icon = props.icon
   return (
-    <h3 className='text-foreground pc-kicker mb-3 flex items-center gap-1.5'>
+    <h3 className='text-muted-foreground mb-3 flex items-center gap-1.5 text-xs font-medium'>
       <Icon className='text-primary size-3.5' />
       {props.children}
     </h3>

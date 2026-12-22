@@ -54,16 +54,18 @@ import {
 } from '../constants'
 import type { PricingModel, PricingVendor, TokenUnit } from '../types'
 import { PricingSidebar } from './pricing-sidebar'
+import { SearchBar } from './search-bar'
 
 export interface PricingToolbarProps {
+  searchInput: string
+  onSearchChange: (value: string) => void
+  onClearSearch: () => void
   filteredCount: number
   totalCount?: number
   sortBy: string
   onSortChange: (value: string) => void
   tokenUnit: TokenUnit
   onTokenUnitChange: (value: TokenUnit) => void
-  showRechargePrice: boolean
-  onRechargePriceChange: (value: boolean) => void
   viewMode: ViewMode
   onViewModeChange: (value: ViewMode) => void
   quotaTypeFilter: string
@@ -103,7 +105,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
   ]
 
   return (
-    <div className='pc-panel p-3 sm:p-4'>
+    <div className='border-border bg-background sticky top-16 z-30 border-b py-3 md:top-[72px] lg:top-[76px]'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='flex items-center gap-2'>
           <Button
@@ -123,7 +125,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
           </Button>
 
           <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-mono text-base font-bold tabular-nums'>
+            <span className='text-foreground text-sm font-medium tabular-nums'>
               {props.filteredCount.toLocaleString()}
             </span>
             <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
@@ -136,21 +138,15 @@ export function PricingToolbar(props: PricingToolbarProps) {
           </div>
         </div>
 
+        <SearchBar
+          value={props.searchInput}
+          onChange={props.onSearchChange}
+          onClear={props.onClearSearch}
+          placeholder={t('Search model name, provider, endpoint, or tag...')}
+          className='order-first w-full sm:order-none sm:min-w-48 sm:flex-1 sm:max-w-md'
+        />
+
         <div className='flex min-w-0 flex-wrap items-center gap-2'>
-          <ToggleGroup
-            value={[props.showRechargePrice ? 'recharge' : 'standard']}
-            onValueChange={(values) => {
-              if (values.length > 0) {
-                props.onRechargePriceChange(values[0] === 'recharge')
-              }
-            }}
-            variant='outline'
-            size='sm'
-            aria-label={t('Price display mode')}
-          >
-            <ToggleGroupItem value='standard'>{t('Standard')}</ToggleGroupItem>
-            <ToggleGroupItem value='recharge'>{t('Recharge')}</ToggleGroupItem>
-          </ToggleGroup>
           <ToggleGroup
             value={[props.tokenUnit]}
             onValueChange={(values) => {

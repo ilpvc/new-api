@@ -101,6 +101,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const user = auth.user
   const isAuthenticated = !!user
+  const isHomePage = pathname === '/'
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
   const compactLinks = links.slice(0, 3)
@@ -110,24 +111,46 @@ export function PublicHeader(props: PublicHeaderProps) {
       src={systemLogo}
       loading={loading}
       logoLoaded={logoLoaded}
-      className='size-full rounded-full object-contain brightness-50 contrast-125 grayscale'
+      className='size-full object-contain'
     />
   )
   if (customLogo) logoContent = customLogo
-  if (loading) logoContent = <Skeleton className='size-full rounded-full' />
+  if (loading) logoContent = <Skeleton className='size-full rounded-none' />
 
-  let authContent = (
-    <Button
-      className='h-11 gap-2 border-2 border-[var(--pc-ink)] bg-[var(--pc-mustard)] px-2.5 text-[11px] text-[var(--pc-ink)] shadow-[2px_3px_0_rgba(23,37,33,0.22)] hover:bg-[var(--pc-tomato)] hover:text-[var(--pc-paper-light)] sm:px-4 sm:text-sm'
-      render={<Link to='/sign-in' />}
-    >
-      <KeyRound className='size-4' aria-hidden='true' />
-      <span className='max-[359px]:sr-only'>{t('Sign in')}</span>
-    </Button>
-  )
+  let authContent: ReactNode
+  if (isHomePage) {
+    authContent = (
+      <div className='flex items-center gap-1 sm:gap-2'>
+        <Button
+          variant='ghost'
+          className='text-muted-foreground hover:bg-muted hover:text-foreground h-9 gap-2 rounded-none px-3 text-xs sm:px-4 sm:text-sm'
+          render={<Link to='/sign-in' />}
+        >
+          <KeyRound className='size-4 sm:hidden' aria-hidden='true' />
+          <span className='max-[520px]:sr-only'>{t('Sign in')}</span>
+        </Button>
+        <Button
+          className='border-primary bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-none border px-3 text-xs sm:px-4 sm:text-sm'
+          render={<Link to='/sign-up' />}
+        >
+          <span className='max-[430px]:sr-only'>{t('Get Started')}</span>
+        </Button>
+      </div>
+    )
+  } else {
+    authContent = (
+      <Button
+        className='border-primary bg-primary text-primary-foreground h-9 gap-2 rounded-none border px-3 text-xs sm:px-4 sm:text-sm'
+        render={<Link to='/sign-in' />}
+      >
+        <KeyRound className='size-4' aria-hidden='true' />
+        <span className='max-[430px]:sr-only'>{t('Sign in')}</span>
+      </Button>
+    )
+  }
   if (isAuthenticated) authContent = <ProfileDropdown />
   if (loading) {
-    authContent = <Skeleton className='h-11 w-20 rounded-[2px]' />
+    authContent = <Skeleton className='h-9 w-20 rounded-none' />
   }
 
   useEffect(() => {
@@ -200,14 +223,18 @@ export function PublicHeader(props: PublicHeaderProps) {
     index = 0
   ) => {
     const active = isCurrentLink(pathname, link.href)
+    const overlayClass =
+      'min-h-12 w-full justify-start border-b border-[var(--border)] px-4 text-left text-base'
+    const stateClass = active
+      ? 'bg-[var(--muted)] text-foreground'
+      : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-foreground'
+
     const commonClass = cn(
-      'inline-flex items-center justify-center rounded-[2px] font-bold whitespace-nowrap transition-colors',
+      'inline-flex items-center justify-center rounded-none font-medium whitespace-nowrap transition-colors',
       mode === 'overlay'
-        ? 'min-h-14 w-full justify-start border-b-2 border-[var(--pc-ink)] px-4 text-left text-base'
-        : 'h-11 min-w-11 px-3 text-[12px] sm:px-4 sm:text-[13px]',
-      active
-        ? 'bg-[var(--pc-ink)] text-[var(--pc-paper-light)]'
-        : 'text-[var(--pc-ink)] hover:bg-[var(--pc-control-bg-hover)]',
+        ? overlayClass
+        : 'min-h-10 px-2.5 text-[12px] sm:px-3 sm:text-[13px]',
+      stateClass,
       mode === 'mobile' &&
         index === 2 &&
         'max-[430px]:pointer-events-none max-[430px]:hidden',
@@ -251,48 +278,61 @@ export function PublicHeader(props: PublicHeaderProps) {
   return (
     <>
       <header
+        data-surface={isHomePage ? 'homepage' : 'default'}
         className={cn(
-          'fixed inset-x-0 top-0 z-50 border-b-2 border-[var(--pc-ink)] bg-[var(--pc-page-bg)] transition-colors duration-300',
+          'border-border bg-background text-foreground fixed inset-x-0 top-0 z-50 border-b',
           props.className
         )}
       >
-        <div className='mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between gap-2 px-3 sm:px-5 md:h-[70px] lg:h-[78px] lg:px-8'>
+        <div
+          className={cn(
+            'pc-public-shell grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:h-[72px] lg:h-[76px]',
+            links.length > 0 &&
+              'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+          )}
+        >
           <div className='flex min-w-0 items-center gap-1.5 sm:gap-2'>
             <Link
               to={homeUrl}
               aria-label={t('Go to home')}
-              className='group inline-flex min-h-11 min-w-0 items-center gap-2 sm:gap-2.5'
+              className='group inline-flex min-h-10 min-w-0 items-center gap-2 sm:gap-2.5'
             >
-              <span className='flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-1.5 shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-[transform,background-color] duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 sm:size-10'>
+              <span
+                className={cn(
+                  'border-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-none border p-1.5 sm:size-10'
+                )}
+              >
                 {logoContent}
               </span>
-              <span className='hidden max-w-[14rem] truncate font-mono text-[11px] leading-none font-black tracking-[0.08em] text-[var(--pc-ink)] uppercase sm:inline sm:text-sm'>
+              <span className='text-foreground max-w-[5.5rem] truncate text-[13px] leading-none font-semibold sm:max-w-[14rem] sm:text-sm'>
                 {loading ? (
-                  <Skeleton className='h-4 w-20 rounded-[2px]' />
+                  <Skeleton className='h-4 w-20 rounded-none' />
                 ) : (
                   displaySiteName
                 )}
               </span>
             </Link>
-            <span className='hidden sm:inline-flex'>
-              <SystemUpdateAction presentation='version' />
-            </span>
+            {!isHomePage && (
+              <span className='hidden sm:inline-flex'>
+                <SystemUpdateAction presentation='version' />
+              </span>
+            )}
           </div>
 
-          <div className='flex shrink-0 items-center gap-1.5 sm:gap-2'>
-            {links.length > 0 && (
-              <nav
-                aria-label={t('Home')}
-                className='hidden items-center gap-0.5 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-1 shadow-[4px_5px_0_rgba(23,37,33,0.22)] transition-colors duration-300 md:flex'
-              >
-                {links.map((link, index) => renderLink(link, 'desktop', index))}
-              </nav>
-            )}
+          {links.length > 0 && (
+            <nav
+              aria-label={t('Home')}
+              className='hidden items-center justify-center gap-1 md:flex'
+            >
+              {links.map((link, index) => renderLink(link, 'desktop', index))}
+            </nav>
+          )}
 
+          <div className='flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2'>
             {compactLinks.length > 0 && (
               <nav
                 aria-label={t('Home')}
-                className='flex items-center gap-0.5 border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] p-0.5 shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-colors duration-300 md:hidden'
+                className='flex items-center gap-0.5 md:hidden'
               >
                 {compactLinks.map((link, index) =>
                   renderLink(link, 'mobile', index)
@@ -304,7 +344,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               <div className='hidden items-center gap-0.5 lg:flex'>
                 {showLanguageSwitcher && <LanguageSwitcher />}
                 {showThemeSwitch && <ThemeSwitch />}
-                {showNotifications && (
+                {showNotifications && !mobileOpen && (
                   <NotificationPopover
                     open={notifications.popoverOpen}
                     onOpenChange={notifications.setPopoverOpen}
@@ -327,7 +367,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               aria-expanded={mobileOpen}
               aria-controls='public-mobile-navigation'
               onClick={() => setMobileOpen((open) => !open)}
-              className='grid size-11 place-items-center border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] text-[var(--pc-ink)] shadow-[2px_3px_0_rgba(23,37,33,0.22)] transition-[transform,background-color] duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 md:hidden'
+              className='border-border bg-card text-foreground hover:bg-muted grid size-10 place-items-center rounded-none border transition-colors md:hidden'
             >
               {mobileOpen ? (
                 <X className='size-5' aria-hidden='true' />
@@ -344,7 +384,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         inert={!mobileOpen}
         aria-hidden={!mobileOpen}
         className={cn(
-          'fixed inset-0 z-40 flex flex-col bg-[var(--pc-page-bg)] pt-16 transition-[opacity,visibility,background-color] duration-300 md:hidden',
+          'border-border bg-background text-foreground fixed inset-0 z-40 flex flex-col border-t pt-16 transition-[opacity,visibility] duration-300 md:hidden',
           mobileOpen
             ? 'visible opacity-100'
             : 'invisible pointer-events-none opacity-0'
@@ -353,16 +393,16 @@ export function PublicHeader(props: PublicHeaderProps) {
         <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
           {links.length > 0 && (
             <nav aria-label={t('Home')} className='px-4 py-4'>
-              <div className='border-2 border-[var(--pc-ink)] bg-[var(--pc-control-bg)] shadow-[3px_4px_0_rgba(23,37,33,0.22)] transition-colors duration-300'>
+              <div className='border-border bg-card overflow-hidden rounded-none border'>
                 {links.map((link, index) => renderLink(link, 'overlay', index))}
               </div>
             </nav>
           )}
 
-          <div className='mt-auto flex flex-wrap items-center gap-2 border-t-2 border-[var(--pc-ink)] px-4 py-4'>
+          <div className='border-border mt-auto flex flex-wrap items-center gap-2 border-t px-4 py-4'>
             {showLanguageSwitcher && <LanguageSwitcher />}
             {showThemeSwitch && <ThemeSwitch />}
-            {showNotifications && (
+            {showNotifications && mobileOpen && (
               <NotificationPopover
                 open={notifications.popoverOpen}
                 onOpenChange={notifications.setPopoverOpen}
@@ -398,7 +438,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           </>
         }
       >
-        <div className='border-2 border-[var(--pc-ink)] bg-[var(--pc-paper)] px-3 py-2 text-sm text-[var(--pc-ink)]'>
+        <div className='text-foreground rounded-none border border-[var(--border)] bg-[var(--muted)] px-3 py-2 text-sm'>
           {t('Redirecting to sign in in {{seconds}} seconds.', {
             seconds: authPromptSecondsLeft,
           })}

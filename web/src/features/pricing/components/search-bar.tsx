@@ -51,7 +51,7 @@ export function SearchBar(props: SearchBarProps) {
 
   return (
     <div className={cn('relative', props.className)}>
-      <Search className='text-primary pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2' />
+      <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2' />
       <input
         ref={inputRef}
         type='text'
@@ -59,12 +59,11 @@ export function SearchBar(props: SearchBarProps) {
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         className={cn(
-          'h-12 w-full border-2 border-border bg-card pr-20 pl-11 text-sm',
+          'h-10 w-full rounded-md border border-input bg-card pr-20 pl-10 text-sm',
           'placeholder:text-muted-foreground/70',
-          'shadow-[var(--pc-hard-shadow)] transition-[transform,box-shadow] duration-150',
-          'hover:[--pc-hard-shadow:var(--pc-hard-shadow-hover)]',
-          'focus:[--pc-hard-shadow:var(--pc-hard-shadow-hover)]',
-          'rounded-[2px] outline-none'
+          'transition-colors outline-none',
+          'hover:border-muted-foreground/50',
+          'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20'
         )}
         aria-label={t('Search models')}
       />
@@ -74,13 +73,13 @@ export function SearchBar(props: SearchBarProps) {
             variant='ghost'
             size='icon'
             onClick={props.onClear}
-            className='text-muted-foreground hover:text-foreground size-9'
+            className='text-muted-foreground hover:text-foreground size-8'
             aria-label={t('Clear search')}
           >
             <X className='size-4' />
           </Button>
         ) : (
-          <kbd className='text-muted-foreground border-border bg-background pointer-events-none hidden border-2 px-1.5 py-0.5 font-mono text-[10px] sm:inline-block'>
+          <kbd className='text-muted-foreground border-border bg-muted pointer-events-none hidden rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline-block'>
             ⌘K
           </kbd>
         )}

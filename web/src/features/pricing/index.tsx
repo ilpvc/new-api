@@ -25,7 +25,6 @@ import './pricing-papercut.css'
 import {
   LoadingSkeleton,
   EmptyState,
-  PricingHero,
   PricingTable,
   PricingSidebar,
   PricingToolbar,
@@ -74,7 +73,6 @@ export function Pricing() {
     setTagFilter,
     setTokenUnit,
     setViewMode,
-    setShowRechargePrice,
     filteredModels,
     hasActiveFilters,
     activeFilterCount,
@@ -161,14 +159,7 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='pricing-papercut relative'>
-        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-24 pb-12 sm:px-6 sm:pt-28 sm:pb-14 xl:px-8'>
-          <PricingHero
-            modelCount={models?.length || 0}
-            searchInput={searchInput}
-            onSearchChange={setSearchInput}
-            onClearSearch={clearSearch}
-          />
-
+        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-16 pb-12 sm:px-6 sm:pb-14 md:pt-[72px] lg:pt-[76px] xl:px-8'>
           <div className='grid gap-5 xl:grid-cols-[296px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}
@@ -188,19 +179,20 @@ export function Pricing() {
               models={models || []}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={clearFilters}
-              className='hover-scrollbar sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto xl:block'
+              className='hover-scrollbar sticky top-24 mt-3 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto xl:block'
             />
 
             <main className='min-w-0 space-y-5'>
               <PricingToolbar
+                searchInput={searchInput}
+                onSearchChange={setSearchInput}
+                onClearSearch={clearSearch}
                 filteredCount={filteredModels.length}
                 totalCount={models?.length}
                 sortBy={sortBy}
                 onSortChange={setSortBy}
                 tokenUnit={tokenUnit}
                 onTokenUnitChange={setTokenUnit}
-                showRechargePrice={showRechargePrice}
-                onRechargePriceChange={setShowRechargePrice}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
                 quotaTypeFilter={quotaTypeFilter}

@@ -110,7 +110,7 @@ export const ModelCardGrid = memo(function ModelCardGrid(
       </div>
 
       {totalPages > 1 && (
-        <div className='pc-panel text-muted-foreground flex flex-col items-center justify-between gap-3 px-4 py-3 text-sm sm:flex-row'>
+        <div className='border-border bg-card text-muted-foreground flex flex-col items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm sm:flex-row'>
           <p className='text-muted-foreground'>
             {t('Page {{current}} of {{total}}', {
               current: currentPage,

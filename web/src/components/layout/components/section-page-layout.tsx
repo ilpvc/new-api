@@ -81,7 +81,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='bg-background border-border shrink-0 border-b-2 px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-4'>
+        <div className='bg-background border-border shrink-0 border-b px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-4'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
@@ -94,11 +94,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
               }
             >
               <div className='flex min-w-0 items-center gap-2.5'>
-                <span
-                  aria-hidden='true'
-                  className='border-border size-3 shrink-0 rotate-45 border-2 bg-[var(--pc-tomato)] shadow-[2px_2px_0_var(--pc-shadow-color)]'
-                />
-                <h2 className='pc-display text-foreground truncate text-xl sm:text-2xl'>
+                <h2 className='text-foreground truncate text-lg font-semibold tracking-tight sm:text-xl'>
                   {title}
                 </h2>
               </div>
@@ -123,7 +119,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-card border-border shrink-0 border-t-2 px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
+          className='bg-card border-border shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
         />
       </Main>
     </PageFooterProvider>

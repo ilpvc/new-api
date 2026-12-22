@@ -21,8 +21,10 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/lib/utils'
 
+import { PapercutRing, PapercutSceneAtmosphere } from './papercut-ring-art'
 import {
   isPapercutDetent,
+  nearestPapercutScene,
   normalizeAngleDelta,
   PAPERCUT_SCENES,
   type PapercutSceneId,
@@ -51,11 +53,6 @@ interface PapercutRosetteProps {
 }
 
 const TOUCH_INTENT_THRESHOLD = 8
-const PETAL_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const
-const VALLEY_ANGLES = [
-  22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5,
-] as const
-const DOT_ANGLES = Array.from({ length: 24 }, (_, index) => index * 15)
 
 function SceneIcon(props: { scene: PapercutSceneId }) {
   if (props.scene === 'chat') {
@@ -112,22 +109,6 @@ function SceneIcon(props: { scene: PapercutSceneId }) {
       />
       <path d='M43 14L33 62' stroke='var(--pc-tomato)' strokeWidth='7' />
     </svg>
-  )
-}
-
-function SceneAtmosphere(props: { scene: PapercutSceneId }) {
-  return (
-    <circle
-      cx='220'
-      cy='220'
-      r='218'
-      fill='none'
-      stroke='var(--pc-ink)'
-      strokeWidth='1.4'
-      strokeDasharray='2 12'
-      opacity={props.scene === 'chat' ? 0.2 : 0}
-      className='transition-opacity duration-200'
-    />
   )
 }
 
@@ -270,6 +251,9 @@ export function PapercutRosette(props: PapercutRosetteProps) {
 
   const nearDetent = isPapercutDetent(props.rotation)
   const sceneName = t(activeDefinition.labelKey)
+  const ringScene = props.dragging
+    ? nearestPapercutScene(props.rotation)
+    : props.activeScene
 
   return (
     <div
@@ -297,8 +281,8 @@ export function PapercutRosette(props: PapercutRosetteProps) {
           strokeWidth='1.5'
           opacity='0.24'
         />
-        <SceneAtmosphere scene={props.activeScene} />
       </svg>
+      <PapercutSceneAtmosphere scene={props.activeScene} />
 
       <div
         className='absolute inset-0 z-10 rounded-full transition-[filter] duration-200'
@@ -314,130 +298,7 @@ export function PapercutRosette(props: PapercutRosetteProps) {
           )}
           style={{ transform: `rotate(${props.rotation}deg)` }}
         >
-          <svg
-            viewBox='0 0 440 440'
-            className='block size-full'
-            aria-hidden='true'
-          >
-            <defs>
-              <path
-                id={`${id}-outline`}
-                d='M152.6 57.4C162.1 30.7 193.7 5.6 220-2C246.3 5.6 277.9 30.7 287.4 57.4C313 45.2 353 49.8 377 63C390.2 87 394.8 127 382.6 152.6C409.3 162.1 434.4 193.7 442 220C434.4 246.3 409.3 277.9 382.6 287.4C394.8 313 390.2 353 377 377C353 390.2 313 394.8 287.4 382.6C277.9 409.3 246.3 434.4 220 442C193.7 434.4 162.1 409.3 152.6 382.6C127 394.8 87 390.2 63 377C49.8 353 45.2 313 57.4 287.4C30.7 277.9 5.6 246.3-2 220C5.6 193.7 30.7 162.1 57.4 152.6C45.2 127 49.8 87 63 63C87 49.8 127 45.2 152.6 57.4Z'
-              />
-              <path id={`${id}-leaf`} d='M0-15C7-7 7 6 0 14C-7 6-7-7 0-15Z' />
-              <g id={`${id}-petal-cuts`}>
-                <use
-                  href={`#${id}-leaf`}
-                  transform='rotate(-9) translate(0 -184) scale(.68)'
-                />
-                <use
-                  href={`#${id}-leaf`}
-                  transform='rotate(-4.5) translate(0 -186) scale(.8)'
-                />
-                <use
-                  href={`#${id}-leaf`}
-                  transform='translate(0 -187) scale(.92)'
-                />
-                <use
-                  href={`#${id}-leaf`}
-                  transform='rotate(4.5) translate(0 -186) scale(.8)'
-                />
-                <use
-                  href={`#${id}-leaf`}
-                  transform='rotate(9) translate(0 -184) scale(.68)'
-                />
-              </g>
-              <mask
-                id={`${id}-cut`}
-                maskUnits='userSpaceOnUse'
-                maskContentUnits='userSpaceOnUse'
-                x='0'
-                y='0'
-                width='440'
-                height='440'
-              >
-                <use href={`#${id}-outline`} fill='#fff' />
-                <circle cx='220' cy='220' r='136' fill='#000' />
-                <g fill='#000' transform='translate(220 220)'>
-                  {PETAL_ANGLES.map((angle, index) => (
-                    <g key={angle} transform={`rotate(${angle})`}>
-                      <use href={`#${id}-petal-cuts`} />
-                      <path
-                        d='M0-12L8 0L0 12L-8 0Z'
-                        transform={`rotate(${VALLEY_ANGLES[index] - angle}) translate(0 -164) scale(1.15)`}
-                      />
-                      <path d='M0-222L6-211L0-203L-6-211Z' />
-                    </g>
-                  ))}
-                </g>
-              </mask>
-            </defs>
-
-            <use
-              href={`#${id}-outline`}
-              fill='var(--pc-tomato)'
-              mask={`url(#${id}-cut)`}
-            />
-            <circle
-              cx='220'
-              cy='220'
-              r='136'
-              fill='none'
-              stroke='var(--pc-tomato)'
-              strokeWidth='3'
-            />
-            <circle
-              cx='220'
-              cy='220'
-              r='130'
-              fill='none'
-              stroke='var(--pc-tomato)'
-              strokeWidth='2'
-            />
-            <g fill='var(--pc-tomato)' transform='translate(220 220)'>
-              {DOT_ANGLES.map((angle) => (
-                <circle
-                  key={angle}
-                  cx='0'
-                  cy='-118'
-                  r='2.8'
-                  transform={`rotate(${angle})`}
-                />
-              ))}
-            </g>
-
-            <g transform='translate(220 220)'>
-              {PAPERCUT_SCENES.map((scene) => {
-                const isActive = scene.id === props.activeScene
-                return (
-                  <g
-                    key={scene.id}
-                    transform={`rotate(${Math.abs(scene.angle)})`}
-                  >
-                    <path
-                      d='M-15-194H15V-182L10-176H-10L-15-182Z'
-                      fill={isActive ? 'var(--pc-ink)' : 'var(--pc-mustard)'}
-                      stroke='var(--pc-ink)'
-                      strokeWidth='2'
-                    />
-                    <text
-                      x='0'
-                      y='-185'
-                      textAnchor='middle'
-                      dominantBaseline='middle'
-                      fill={
-                        isActive ? 'var(--pc-paper-light)' : 'var(--pc-ink)'
-                      }
-                      fontSize='15.5'
-                      fontWeight='800'
-                    >
-                      {scene.tag}
-                    </text>
-                  </g>
-                )
-              })}
-            </g>
-          </svg>
+          <PapercutRing id={id} activeScene={ringScene} />
         </div>
       </div>
 
