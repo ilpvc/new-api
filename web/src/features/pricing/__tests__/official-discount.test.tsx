@@ -103,6 +103,78 @@ describe('official pricing comparison', () => {
       )
     ).toBeNull()
   })
+  it('compares matching context tiers using the site highest price', () => {
+    const tiered = {
+      ...model,
+      billing_mode: 'tiered_expr',
+      billing_expr:
+        'len <= 272000 ? tier("standard", p * 0.52) : tier("long", p * 1.04)',
+      official_price: {
+        billing_mode: 'tiered_expr',
+        billing_expr:
+          'len <= 272000 ? tier("base", p * 2) : tier("long", p * 4)',
+      },
+    }
+    expect(
+      getOfficialDiscount(tiered, { ...currency, usdExchangeRate: 1 })?.ratio
+    ).toBeCloseTo(1.04 / 26.8)
+    expect(
+      getOfficialDiscount(
+        {
+          ...tiered,
+          official_price: {
+            ...tiered.official_price,
+            billing_expr:
+              'len <= 100000 ? tier("base", p * 2) : tier("long", p * 4)',
+          },
+        },
+        currency
+      )
+    ).toBeNull()
+  })
+  it('uses the least favorable official price when the highest site price occurs in multiple tiers', () => {
+    const result = getOfficialDiscount(
+      {
+        ...model,
+        billing_mode: 'tiered_expr',
+        billing_expr: 'len <= 100 ? tier("short", p * 1) : tier("long", p * 1)',
+        official_price: {
+          billing_mode: 'tiered_expr',
+          billing_expr:
+            'len <= 100 ? tier("short", p * 2) : tier("long", p * 4)',
+        },
+      },
+      currency
+    )
+    expect(result?.officialUSD).toBe(2)
+  })
+  it('compares time tiers only when their conditions match', () => {
+    const priced = {
+      ...model,
+      billing_mode: 'tiered_expr',
+      billing_expr:
+        'hour("UTC") < 12 ? tier("peak", p * 1) : tier("off", p * 0.5)',
+      official_price: {
+        billing_mode: 'tiered_expr',
+        billing_expr:
+          'hour("UTC") < 12 ? tier("peak", p * 2) : tier("off", p * 1)',
+      },
+    }
+    expect(getOfficialDiscount(priced, currency)?.ratio).toBeCloseTo(7 / 13.4)
+    expect(
+      getOfficialDiscount(
+        {
+          ...priced,
+          official_price: {
+            ...priced.official_price,
+            billing_expr:
+              'hour("UTC") < 13 ? tier("peak", p * 2) : tier("off", p * 1)',
+          },
+        },
+        currency
+      )
+    ).toBeNull()
+  })
   it('does not compare missing prices, incompatible units, plugins or non-CNY displays', () => {
     expect(
       getOfficialDiscount({ ...model, official_price: undefined }, currency)

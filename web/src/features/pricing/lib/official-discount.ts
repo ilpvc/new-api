@@ -11,7 +11,12 @@ import { applyRechargeRate } from './price'
 
 export const OFFICIAL_USD_CNY_RATE = 6.7
 
-type ComparablePrice = { unit: 'input' | 'request'; amount: number }
+type ComparablePrice = {
+  unit: 'input' | 'request'
+  amount: number
+  tiers?: { conditions: string; amount: number }[]
+  highestTier?: number
+}
 
 function comparablePrice(
   price: OfficialPrice,
@@ -70,12 +75,20 @@ function comparablePrice(
     const differentPrices = prices.some(
       (item) => item.amount !== prices[0].amount
     )
-    if (differentPrices && (requireSinglePrice || hasVariableMultiplier)) {
+    if (differentPrices && hasVariableMultiplier) {
       return null
     }
+    const highestTier = prices.findIndex(
+      (item) => item.amount === Math.max(...prices.map((price) => price.amount))
+    )
     return {
       unit: prices[0].unit,
-      amount: Math.max(...prices.map((item) => item.amount)) * multiplier,
+      amount: prices[highestTier].amount * multiplier,
+      tiers: tiers.map((tier, index) => ({
+        conditions: tier.conditionText ?? JSON.stringify(tier.conditions),
+        amount: prices[index].amount * multiplier,
+      })),
+      highestTier,
     }
   }
   if (
@@ -112,6 +125,27 @@ export function getOfficialDiscount(
   const current = comparablePrice(model, model.quota_type)
   const official = comparablePrice(model.official_price, undefined, true)
   if (!current || !official || current.unit !== official.unit) return null
+  if (
+    official.tiers &&
+    official.tiers.some((tier) => tier.amount !== official.tiers?.[0].amount)
+  ) {
+    const officialTiers = official.tiers
+    if (
+      !current.tiers ||
+      current.highestTier === undefined ||
+      current.tiers.length !== officialTiers.length ||
+      current.tiers.some(
+        (tier, index) => tier.conditions !== officialTiers[index].conditions
+      )
+    ) {
+      return null
+    }
+    official.amount = Math.min(
+      ...current.tiers.flatMap((tier, index) =>
+        tier.amount === current.amount ? [officialTiers[index].amount] : []
+      )
+    )
+  }
   const ratio = getDisplayGroupRatio(model, options.selectedGroup)
   const siteUSD = applyRechargeRate(
     current.amount * ratio,
