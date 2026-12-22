@@ -304,6 +304,7 @@ export function SignUpForm({
               <PasswordStrength
                 id='sign-up-password-strength'
                 value={passwordValue}
+                hideSuggestions
               />
               <FormMessage />
             </FormItem>

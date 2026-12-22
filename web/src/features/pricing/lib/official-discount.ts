@@ -1,7 +1,10 @@
 import type { CurrencyConfig } from '@/stores/system-config-store'
 
 import type { OfficialPrice, PricingModel } from '../types'
-import { readTokenTierChain } from './billing-expression/display'
+import {
+  readTimeTokenPricing,
+  readTokenTierChain,
+} from './billing-expression/display'
 import { compileBillingExpression } from './billing-expression/parser'
 import { getDisplayGroupRatio } from './model-helpers'
 import { applyRechargeRate } from './price'
@@ -12,29 +15,68 @@ type ComparablePrice = { unit: 'input' | 'request'; amount: number }
 
 function comparablePrice(
   price: OfficialPrice,
-  quotaType?: number
+  quotaType?: number,
+  requireSinglePrice = false
 ): ComparablePrice | null {
   if (price.billing_mode === 'tiered_expr') {
     if (!price.billing_expr) return null
     const compiled = compileBillingExpression(price.billing_expr)
     if (compiled.status !== 'ready') return null
-    const tiers = readTokenTierChain(compiled.ast)
-    if (
-      !tiers ||
-      tiers.length !== 1 ||
-      tiers[0].conditions.length ||
-      tiers[0].imageCount
-    ) {
+    let pricing = compiled.ast
+    let multiplier = 1
+    let hasVariableMultiplier = false
+    while (pricing.kind === 'binary' && pricing.operator === '*') {
+      const { left, right } = pricing
+      const leftRule = compiled.requestRules.find((rule) => rule.node === left)
+      const rightRule = compiled.requestRules.find(
+        (rule) => rule.node === right
+      )
+      const rule = leftRule ?? rightRule
+      if (!rule || rule.multiplier < 0) return null
+      // Separate rules may constrain each other, so their extrema cannot be
+      // assumed to occur together.
+      if (
+        rule.multiplier !== 1 &&
+        (hasVariableMultiplier || requireSinglePrice)
+      ) {
+        return null
+      }
+      if (rule.multiplier !== 1) hasVariableMultiplier = true
+      multiplier *= Math.max(1, rule.multiplier)
+      pricing = leftRule ? right : left
+    }
+    const tiers =
+      readTokenTierChain(pricing) ??
+      readTimeTokenPricing(compiled.source.slice(pricing.start, pricing.end))
+        ?.tiers
+    if (!tiers?.length || tiers.some((tier) => tier.imageCount)) return null
+    const prices: ComparablePrice[] = []
+    for (const tier of tiers) {
+      if (
+        tier.billingUnit === 'request' &&
+        typeof tier.fixedPrice === 'number'
+      ) {
+        prices.push({ unit: 'request', amount: tier.fixedPrice })
+      } else if (
+        tier.billingUnit !== 'request' &&
+        typeof tier.prices.p === 'number'
+      ) {
+        prices.push({ unit: 'input', amount: tier.prices.p })
+      } else {
+        return null
+      }
+    }
+    if (prices.some((item) => item.unit !== prices[0].unit)) return null
+    const differentPrices = prices.some(
+      (item) => item.amount !== prices[0].amount
+    )
+    if (differentPrices && (requireSinglePrice || hasVariableMultiplier)) {
       return null
     }
-    const tier = tiers[0]
-    if (tier.billingUnit === 'request' && typeof tier.fixedPrice === 'number') {
-      return { unit: 'request', amount: tier.fixedPrice }
+    return {
+      unit: prices[0].unit,
+      amount: Math.max(...prices.map((item) => item.amount)) * multiplier,
     }
-    if (typeof tier.prices.p === 'number') {
-      return { unit: 'input', amount: tier.prices.p }
-    }
-    return null
   }
   if (
     quotaType === 1 ||
@@ -68,7 +110,7 @@ export function getOfficialDiscount(
     return null
   }
   const current = comparablePrice(model, model.quota_type)
-  const official = comparablePrice(model.official_price)
+  const official = comparablePrice(model.official_price, undefined, true)
   if (!current || !official || current.unit !== official.unit) return null
   const ratio = getDisplayGroupRatio(model, options.selectedGroup)
   const siteUSD = applyRechargeRate(

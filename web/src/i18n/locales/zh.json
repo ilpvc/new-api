@@ -85,6 +85,7 @@
     "{{currency}} / {{unit}} tokens": "{{currency}} / {{unit}} Token",
     "{{currency}} price per 1M input tokens.": "每百万输入 Token 的价格，单位为 {{currency}}。",
     "{{currency}} price per 1M tokens.": "每百万 Token 的价格，单位为 {{currency}}。",
+    "{{discount}} / 10": "{{discount}}折",
     "{{field}} updated to {{value}}": "{{field}} 已更新为 {{value}}",
     "{{field}} updated to {{value}} for tag: {{tag}}": "标签「{{tag}}」的 {{field}} 已更新为 {{value}}",
     "{{file}} line {{line}}: {{reason}}": "{{file}} 第 {{line}} 行：{{reason}}",

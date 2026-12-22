@@ -85,6 +85,7 @@
     "{{currency}} / {{unit}} tokens": "{{currency}} / {{unit}} jetons",
     "{{currency}} price per 1M input tokens.": "Prix en {{currency}} par million de tokens en entrée.",
     "{{currency}} price per 1M tokens.": "Prix en {{currency}} par million de tokens.",
+    "{{discount}} / 10": "{{discount}} / 10",
     "{{field}} updated to {{value}}": "{{field}} mis à jour en {{value}}",
     "{{field}} updated to {{value}} for tag: {{tag}}": "{{field}} mis à jour en {{value}} pour le tag : {{tag}}",
     "{{file}} line {{line}}: {{reason}}": "{{file}}, ligne {{line}} : {{reason}}",

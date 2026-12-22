@@ -85,6 +85,7 @@
     "{{currency}} / {{unit}} tokens": "{{currency}} / {{unit}} токенов",
     "{{currency}} price per 1M input tokens.": "Цена в {{currency}} за 1 млн входных токенов.",
     "{{currency}} price per 1M tokens.": "Цена в {{currency}} за 1 млн токенов.",
+    "{{discount}} / 10": "{{discount}} / 10",
     "{{field}} updated to {{value}}": "{{field}} обновлено на {{value}}",
     "{{field}} updated to {{value}} for tag: {{tag}}": "{{field}} обновлено на {{value}} для тега: {{tag}}",
     "{{file}} line {{line}}: {{reason}}": "{{file}}, строка {{line}}: {{reason}}",

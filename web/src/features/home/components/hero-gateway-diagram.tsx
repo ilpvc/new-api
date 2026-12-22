@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { DEFAULT_LOGO } from '@/lib/constants'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -76,16 +77,16 @@ export function HeroGatewayDiagram() {
         aria-hidden='true'
         viewBox='0 0 1100 360'
         preserveAspectRatio='none'
-        className='pointer-events-none absolute inset-0 hidden h-full w-full md:block'
+        className='pointer-events-none absolute inset-0 hidden h-full w-full [mask-image:linear-gradient(to_right,black_calc(50%-54px),transparent_calc(50%-54px),transparent_calc(50%+54px),black_calc(50%+54px))] md:block'
       >
         {[
-          'M 170 60 C 330 60 330 180 502 180',
-          'M 170 180 C 300 180 370 180 502 180',
-          'M 170 300 C 330 300 330 180 502 180',
-          'M 598 180 C 760 180 760 48 930 48',
-          'M 598 180 C 760 180 760 136 930 136',
-          'M 598 180 C 760 180 760 224 930 224',
-          'M 598 180 C 760 180 760 312 930 312',
+          'M 170 60 C 310 60 330 180 450 180',
+          'M 170 180 C 290 180 350 180 450 180',
+          'M 170 300 C 310 300 330 180 450 180',
+          'M 650 180 C 770 180 790 48 930 48',
+          'M 650 180 C 770 180 790 136 930 136',
+          'M 650 180 C 770 180 790 224 930 224',
+          'M 650 180 C 770 180 790 312 930 312',
         ].map((path) => (
           <g key={path}>
             <path
@@ -110,7 +111,7 @@ export function HeroGatewayDiagram() {
         ))}
       </svg>
 
-      <div className='relative grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)] md:gap-3'>
+      <div className='relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_100px_minmax(0,1fr)] md:gap-3'>
         <div className='grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-1 md:gap-5'>
           {MODEL_PROVIDERS.map((provider) => (
             <IntegrationNode
@@ -122,21 +123,22 @@ export function HeroGatewayDiagram() {
           ))}
         </div>
 
-        <div className='flex flex-col items-center gap-2.5'>
-          <div className='border-primary bg-primary relative flex size-[88px] items-center justify-center border-2 p-2'>
-            <div className='border-border bg-card flex size-full items-center justify-center border'>
-              {loading ? (
-                <span className='bg-muted size-9 md:size-12' />
-              ) : (
-                <img
-                  src={logo}
-                  alt={systemName}
-                  className='size-10 object-contain brightness-50 contrast-125 grayscale md:size-12 dark:brightness-200'
-                />
-              )}
-            </div>
+        <div className='relative flex items-center justify-center'>
+          <div className='relative flex size-[88px] items-center justify-center'>
+            {loading ? (
+              <span className='bg-muted size-9 md:size-12' />
+            ) : (
+              <img
+                src={logo}
+                alt={systemName}
+                className={cn(
+                  'size-full object-contain',
+                  logo === DEFAULT_LOGO && 'dark:invert'
+                )}
+              />
+            )}
           </div>
-          <span className='text-foreground text-xs font-medium md:text-sm'>
+          <span className='text-foreground absolute top-full mt-2.5 text-xs font-medium whitespace-nowrap md:text-sm'>
             {t('One API')}
           </span>
         </div>

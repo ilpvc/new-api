@@ -77,6 +77,17 @@ describe('homepage hero', () => {
     expect(screen.getByText('Gemini')).toBeInTheDocument()
   })
 
+  test('shows the gateway logo at full size without a decorative frame', () => {
+    render(<Hero />)
+    const logo = screen.getByRole('img', { name: 'Gateway' })
+    expect(logo).toHaveAttribute('src', '/logo.png')
+    expect(logo).toHaveClass('size-full', 'object-contain')
+    expect(logo).toHaveClass('dark:invert')
+    expect(logo.parentElement).not.toHaveClass('border', 'p-2')
+    expect(logo.parentElement?.parentElement).toHaveClass('items-center')
+    expect(screen.getByText('One API')).toHaveClass('absolute', 'top-full')
+  })
+
   test('visitors can identify the models and tools in the ecosystem', () => {
     render(<Hero />)
 

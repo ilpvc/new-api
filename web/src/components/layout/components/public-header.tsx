@@ -290,11 +290,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               aria-label={t('Go to home')}
               className='group inline-flex min-h-10 min-w-0 items-center gap-2 sm:gap-2.5'
             >
-              <span
-                className={cn(
-                  'border-border bg-card flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-none border p-1.5 sm:size-10'
-                )}
-              >
+              <span className='flex size-10 shrink-0 items-center justify-center overflow-hidden sm:size-12'>
                 {logoContent}
               </span>
               <span className='text-foreground max-w-[5.5rem] truncate text-sm leading-none font-semibold sm:max-w-[14rem] sm:text-base'>

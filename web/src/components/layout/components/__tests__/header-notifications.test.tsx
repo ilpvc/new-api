@@ -59,6 +59,15 @@ function renderPublicHeader(
 }
 
 describe('PublicHeader notifications', () => {
+  test('shows a larger unframed site logo in the home link', () => {
+    renderPublicHeader()
+
+    const logo = screen.getByRole('img', { name: 'logo' })
+    expect(logo).toHaveAttribute('src', '/logo.png')
+    expect(logo.parentElement).toHaveClass('size-10', 'sm:size-12')
+    expect(logo.parentElement).not.toHaveClass('border', 'p-1.5')
+  })
+
   test('uses the full viewport width and console header spacing', () => {
     renderPublicHeader()
 

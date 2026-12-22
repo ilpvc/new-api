@@ -76,6 +76,7 @@ type PasswordStrengthProps = {
   className?: string
   id?: string
   quietWhenEmpty?: boolean
+  hideSuggestions?: boolean
 }
 
 type PasswordRuleItemProps = {
@@ -178,6 +179,9 @@ export function PasswordStrength(props: PasswordStrengthProps) {
         ? t('Password requirements met')
         : t('Password requirements not met')
     )
+    if (props.hideSuggestions) {
+      return parts.join(' ')
+    }
     if (unmetSuggestionLabels.length === 0) {
       parts.push(t('All password suggestions met.'))
     } else {
@@ -193,6 +197,7 @@ export function PasswordStrength(props: PasswordStrengthProps) {
     strength.guessable,
     strength.labelKey,
     strength.meetsRequirements,
+    props.hideSuggestions,
     t,
     unmetSuggestionLabels,
     value,
@@ -275,21 +280,23 @@ export function PasswordStrength(props: PasswordStrengthProps) {
         </ul>
       </div>
 
-      <div className='mt-3'>
-        <p className='text-muted-foreground mb-1.5 text-xs font-medium'>
-          {t('For a stronger password')}
-        </p>
-        <ul className='grid gap-1.5 sm:grid-cols-2'>
-          {suggestionRules.map((rule) => (
-            <PasswordRuleItem
-              key={rule.id}
-              rule={rule}
-              label={t(RULE_LABELS[rule.id])}
-              shouldReduceMotion={shouldReduceMotion}
-            />
-          ))}
-        </ul>
-      </div>
+      {!props.hideSuggestions && (
+        <div className='mt-3'>
+          <p className='text-muted-foreground mb-1.5 text-xs font-medium'>
+            {t('For a stronger password')}
+          </p>
+          <ul className='grid gap-1.5 sm:grid-cols-2'>
+            {suggestionRules.map((rule) => (
+              <PasswordRuleItem
+                key={rule.id}
+                rule={rule}
+                label={t(RULE_LABELS[rule.id])}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
 
       <p aria-live='polite' className='sr-only'>
         {settledAnnouncement}

@@ -94,7 +94,7 @@ export function useSystemConfig(options: UseSystemConfigOptions = {}) {
       logo,
       () => {
         setLoadedLogoUrl(logo)
-        applyFaviconToDom(logo)
+        applyFaviconToDom(logo === DEFAULT_LOGO ? '/brand-icon.png' : logo)
       },
       () => {
         if (logo !== DEFAULT_LOGO) {
