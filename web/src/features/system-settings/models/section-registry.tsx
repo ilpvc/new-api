@@ -135,7 +135,7 @@ const MODELS_SECTIONS = [
 
   {
     id: 'ajampie',
-    titleKey: 'Ajampie Default Models',
+    titleKey: 'Ajampie Default Enabled Models',
     build: (settings: ModelSettings) => (
       <AjampieDefaultModelsSection
         defaultValues={magpieAgentDefaultValues(settings)}

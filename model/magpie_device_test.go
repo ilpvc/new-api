@@ -104,16 +104,29 @@ func TestMagpieAgentDefaultOptionsNormalizeAndRead(t *testing.T) {
 	require.NoError(t, UpdateOption(" Claude@wsl:Ubuntu ", " ajam/claude-opus-5-5[1m] "))
 	var saved Option
 	require.NoError(t, DB.First(&saved, "`key` = ?", "claude").Error)
-	assert.Equal(t, "claude-opus-5-5", saved.Value)
-	assert.Equal(t, map[string]string{"claude": "claude-opus-5-5"}, MagpieAgentDefaults())
+	assert.JSONEq(t, `["claude-opus-5-5"]`, saved.Value)
+	assert.Equal(t, map[string][]string{"claude": {"claude-opus-5-5"}}, MagpieAgentDefaults())
 
-	require.NoError(t, UpdateOption("codex", "  "))
-	assert.NotContains(t, MagpieAgentDefaults(), "codex")
+	require.NoError(t, UpdateOption("codex", `[" ajam/gpt-6.3-astra[1m] ", "gpt-6.3-astra", "", "gpt-6.3-mini"]`))
+	var savedCodex Option
+	require.NoError(t, DB.First(&savedCodex, "`key` = ?", "codex").Error)
+	assert.JSONEq(t, `["gpt-6.3-astra","gpt-6.3-mini"]`, savedCodex.Value)
+	assert.Equal(t, map[string][]string{
+		"claude": {"claude-opus-5-5"},
+		"codex":  {"gpt-6.3-astra", "gpt-6.3-mini"},
+	}, MagpieAgentDefaults())
 
-	require.NoError(t, UpdateOptionsBulk(map[string]string{"KIMI#profile": " AJAM/kimi-k3 "}))
-	assert.Equal(t, map[string]string{
-		"claude": "claude-opus-5-5",
-		"kimi":   "kimi-k3",
+	require.NoError(t, UpdateOption("kimi", "  "))
+	var savedKimi Option
+	require.NoError(t, DB.First(&savedKimi, "`key` = ?", "kimi").Error)
+	assert.JSONEq(t, `[]`, savedKimi.Value)
+	assert.NotContains(t, MagpieAgentDefaults(), "kimi")
+
+	require.NoError(t, UpdateOptionsBulk(map[string]string{"KIMI#profile": `[" AJAM/kimi-k3 ", "kimi-k3"]`}))
+	assert.Equal(t, map[string][]string{
+		"claude": {"claude-opus-5-5"},
+		"codex":  {"gpt-6.3-astra", "gpt-6.3-mini"},
+		"kimi":   {"kimi-k3"},
 	}, MagpieAgentDefaults())
 	assert.Contains(t, MagpieAgentDefaultKeys(), "opencode")
 	assert.NotContains(t, MagpieAgentDefaults(), "UnrelatedSetting")

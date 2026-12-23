@@ -289,8 +289,8 @@ func validateOptionValue(key string, value string) error {
 }
 
 func UpdateOption(key string, value string) error {
-	if canonicalKey, modelName, ok := NormalizeMagpieAgentDefaultOption(key, value); ok {
-		key, value = canonicalKey, modelName
+	if canonicalKey, modelList, ok := NormalizeMagpieAgentDefaultOption(key, value); ok {
+		key, value = canonicalKey, modelList
 	}
 	if IsRequestPolicyOption(key) {
 		return UpdateRequestPolicyOptions(map[string]string{key: value})

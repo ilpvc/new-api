@@ -84,15 +84,58 @@ func normalizeMagpieAgentDefaultModel(value string) string {
 	return strings.TrimSpace(value)
 }
 
-// NormalizeMagpieAgentDefaultOption canonicalizes an Agent default-model
-// option. ok is false for ordinary options so existing arbitrary option keys
-// continue to be accepted by the generic option APIs.
+func normalizeMagpieAgentDefaultModels(value string) []string {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return nil
+	}
+
+	rawModels := []string{value}
+	if strings.HasPrefix(value, "[") {
+		var storedModels []string
+		if err := common.UnmarshalJsonStr(value, &storedModels); err == nil {
+			rawModels = storedModels
+		}
+	}
+
+	models := make([]string, 0, len(rawModels))
+	seen := make(map[string]struct{}, len(rawModels))
+	for _, rawModel := range rawModels {
+		modelName := normalizeMagpieAgentDefaultModel(rawModel)
+		if modelName == "" {
+			continue
+		}
+		if _, exists := seen[modelName]; exists {
+			continue
+		}
+		seen[modelName] = struct{}{}
+		models = append(models, modelName)
+	}
+	return models
+}
+
+func serializeMagpieAgentDefaultModels(models []string) string {
+	if models == nil {
+		models = []string{}
+	}
+	encoded, err := common.Marshal(models)
+	if err != nil {
+		return "[]"
+	}
+	return string(encoded)
+}
+
+// NormalizeMagpieAgentDefaultOption canonicalizes an Agent default-model-list
+// option. The stored value is a JSON string array. Legacy single-model values
+// are converted to one-element arrays. ok is false for ordinary options so
+// existing arbitrary option keys continue to be accepted by the generic
+// option APIs.
 func NormalizeMagpieAgentDefaultOption(key, value string) (normalizedKey, normalizedValue string, ok bool) {
 	canonical, ok := normalizeMagpieAgentDefaultKey(key)
 	if !ok {
 		return "", "", false
 	}
-	return canonical, normalizeMagpieAgentDefaultModel(value), true
+	return canonical, serializeMagpieAgentDefaultModels(normalizeMagpieAgentDefaultModels(value)), true
 }
 
 // MagpieAgentDefaultKeys returns the canonical built-in Agent IDs accepted as
@@ -101,15 +144,16 @@ func MagpieAgentDefaultKeys() []string {
 	return slices.Clone(magpieAgentDefaultKeys)
 }
 
-// MagpieAgentDefaults returns the configured defaults, without adding
-// built-in model defaults. Empty and non-canonical values are omitted.
-func MagpieAgentDefaults() map[string]string {
-	defaults := make(map[string]string)
+// MagpieAgentDefaults returns the configured default enabled-model lists,
+// without adding built-in model defaults. Empty and non-canonical values are
+// omitted.
+func MagpieAgentDefaults() map[string][]string {
+	defaults := make(map[string][]string)
 	common.OptionMapRWMutex.RLock()
 	for _, key := range magpieAgentDefaultKeys {
-		value := normalizeMagpieAgentDefaultModel(common.OptionMap[key])
-		if value != "" {
-			defaults[key] = value
+		models := normalizeMagpieAgentDefaultModels(common.OptionMap[key])
+		if len(models) > 0 {
+			defaults[key] = models
 		}
 	}
 	common.OptionMapRWMutex.RUnlock()
@@ -122,9 +166,9 @@ func normalizeMagpieAgentDefaultOptions(values map[string]string) map[string]str
 	}
 	normalized := maps.Clone(values)
 	for key, value := range values {
-		if canonical, modelName, ok := NormalizeMagpieAgentDefaultOption(key, value); ok {
+		if canonical, modelList, ok := NormalizeMagpieAgentDefaultOption(key, value); ok {
 			delete(normalized, key)
-			normalized[canonical] = modelName
+			normalized[canonical] = modelList
 		}
 	}
 	return normalized

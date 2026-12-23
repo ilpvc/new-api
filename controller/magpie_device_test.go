@@ -41,8 +41,9 @@ func TestGetMagpieAgentDefaultsReturnsOnlyConfiguredCanonicalAgents(t *testing.T
 	common.OptionMapRWMutex.Lock()
 	oldOptions := common.OptionMap
 	common.OptionMap = map[string]string{
-		"claude":    " ajam/claude-opus-5-5 ",
-		"codex":     " ",
+		"claude":    `[" ajam/claude-opus-5-5 ", "claude-sonnet-5-5"]`,
+		"codex":     " ajam/gpt-6.3-astra ",
+		"kimi":      "[]",
 		"Unrelated": "value",
 	}
 	common.OptionMapRWMutex.Unlock()
@@ -60,5 +61,5 @@ func TestGetMagpieAgentDefaultsReturnsOnlyConfiguredCanonicalAgents(t *testing.T
 	GetMagpieAgentDefaults(context)
 
 	require.Equal(t, http.StatusOK, recorder.Code)
-	assert.JSONEq(t, `{"agents":{"claude":"claude-opus-5-5"}}`, recorder.Body.String())
+	assert.JSONEq(t, `{"agents":{"claude":["claude-opus-5-5","claude-sonnet-5-5"],"codex":["gpt-6.3-astra"]}}`, recorder.Body.String())
 }

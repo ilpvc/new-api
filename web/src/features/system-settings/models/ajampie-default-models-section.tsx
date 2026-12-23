@@ -23,9 +23,9 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { MultiSelect } from '@/components/multi-select'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
-import { ComboboxInput } from '@/components/ui/combobox-input'
 import {
   Form,
   FormControl,
@@ -48,16 +48,47 @@ import {
 } from './magpie-agent-defaults'
 
 type AjampieDefaultModelsSectionProps = {
-  defaultValues: Record<string, string>
+  defaultValues: Record<string, unknown>
+}
+
+function normalizeModelList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return normalizeModelListItems(value)
+  }
+  if (typeof value !== 'string') return []
+
+  const trimmed = value.trim()
+  if (!trimmed) return []
+  try {
+    const parsed: unknown = JSON.parse(trimmed)
+    if (Array.isArray(parsed)) {
+      return normalizeModelListItems(parsed)
+    }
+  } catch {
+    return [trimmed]
+  }
+  return [trimmed]
+}
+
+function normalizeModelListItems(values: unknown[]): string[] {
+  const models: string[] = []
+  const seen = new Set<string>()
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+    const model = value.trim()
+    if (!model || seen.has(model)) continue
+    seen.add(model)
+    models.push(model)
+  }
+  return models
 }
 
 function normalizeAgentDefaults(
   values: Record<string, unknown>
-): Record<string, string> {
+): Record<string, string[]> {
   return Object.fromEntries(
     MAGPIE_AGENT_IDS.map((agent) => {
-      const value = values[agent]
-      return [agent, typeof value === 'string' ? value.trim() : '']
+      return [agent, normalizeModelList(values[agent])]
     })
   )
 }
@@ -74,7 +105,7 @@ export function AjampieDefaultModelsSection(
     () => normalizeAgentDefaults(props.defaultValues),
     [props.defaultValues]
   )
-  const form = useForm<Record<string, string>>({
+  const form = useForm<Record<string, string[]>>({
     defaultValues: savedValues,
   })
 
@@ -100,7 +131,7 @@ export function AjampieDefaultModelsSection(
       MAGPIE_AGENT_IDS.filter(
         (agent) =>
           !COMMON_MAGPIE_AGENT_IDS.includes(agent) &&
-          savedValues[agent].length > 0
+          savedValues[agent]?.length > 0
       ),
     [savedValues]
   )
@@ -122,11 +153,13 @@ export function AjampieDefaultModelsSection(
     )
   }, [visibleAdditionalAgents])
 
-  async function onSubmit(values: Record<string, string>) {
+  async function onSubmit(values: Record<string, string[]>) {
     const normalizedValues = normalizeAgentDefaults(values)
     const updates = MAGPIE_AGENT_IDS.flatMap((agent) => {
-      if (normalizedValues[agent] === savedValues[agent]) return []
-      return [{ key: agent, value: normalizedValues[agent] }]
+      const next = normalizedValues[agent] ?? []
+      const current = savedValues[agent] ?? []
+      if (JSON.stringify(next) === JSON.stringify(current)) return []
+      return [{ key: agent, value: JSON.stringify(next) }]
     })
 
     if (updates.length === 0) {
@@ -140,7 +173,7 @@ export function AjampieDefaultModelsSection(
 
     form.reset(normalizedValues)
     setAddedAgents((current) =>
-      current.filter((agent) => normalizedValues[agent].length > 0)
+      current.filter((agent) => (normalizedValues[agent]?.length ?? 0) > 0)
     )
   }
 
@@ -161,26 +194,29 @@ export function AjampieDefaultModelsSection(
             </div>
             <div className='flex min-w-0 items-center gap-2'>
               <FormControl>
-                <ComboboxInput
+                <MultiSelect
                   options={modelOptions}
-                  value={field.value ?? ''}
-                  onValueChange={field.onChange}
-                  allowCustomValue
-                  placeholder={t('Select or enter a model ID')}
+                  selected={field.value ?? []}
+                  onChange={field.onChange}
+                  allowCreate
+                  placeholder={t('Select or enter default enabled models')}
+                  createLabel='Add custom model "{{value}}"'
                   emptyText={t('No matching items')}
-                  aria-label={t('{{agent}} default model', { agent: label })}
+                  aria-label={t('{{agent}} default enabled models', {
+                    agent: label,
+                  })}
                 />
               </FormControl>
-              {field.value ? (
+              {field.value?.length ? (
                 <Button
                   type='button'
                   variant='ghost'
                   size='icon'
                   className='shrink-0'
-                  aria-label={t('Clear {{agent}} default model', {
+                  aria-label={t('Clear {{agent}} default enabled models', {
                     agent: label,
                   })}
-                  onClick={() => field.onChange('')}
+                  onClick={() => field.onChange([])}
                 >
                   <X aria-hidden='true' />
                 </Button>
@@ -193,7 +229,7 @@ export function AjampieDefaultModelsSection(
   }
 
   return (
-    <SettingsSection title={t('Ajampie Default Models')}>
+    <SettingsSection title={t('Ajampie Default Enabled Models')}>
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)} autoComplete='off'>
           <SettingsPageFormActions
@@ -202,7 +238,12 @@ export function AjampieDefaultModelsSection(
           />
           <p className='text-muted-foreground text-sm'>
             {t(
-              'Choose the default model used when Ajampie users enable each agent. Leave a field empty to skip automatic selection.'
+              'Choose the models Ajampie enables by default when a user enables each agent. The client matches these model names against the models available on that computer. Leave a list empty to skip automatic selection.'
+            )}
+          </p>
+          <p className='text-muted-foreground text-sm'>
+            {t(
+              'When the client matches the list against its available models, the first match becomes the main model and later matches fill additional model slots in list order.'
             )}
           </p>
           <div className='grid gap-4 md:grid-cols-2'>
@@ -229,7 +270,7 @@ export function AjampieDefaultModelsSection(
               </h3>
               <p className='text-muted-foreground text-sm'>
                 {t(
-                  'Choose another Magpie agent ID to configure its Ajampie default model.'
+                  'Choose another Magpie agent ID to configure its Ajampie default enabled models.'
                 )}
               </p>
             </div>
@@ -251,7 +292,7 @@ export function AjampieDefaultModelsSection(
                 onClick={() => {
                   if (!agentToAdd) return
                   setAddedAgents((current) => [...current, agentToAdd])
-                  form.setValue(agentToAdd, '', { shouldDirty: true })
+                  form.setValue(agentToAdd, [], { shouldDirty: true })
                   setAgentToAdd('')
                 }}
               >

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -71,47 +71,60 @@ afterEach(() => vi.restoreAllMocks())
 
 test('shows common and already configured additional agents', () => {
   renderSettings({
-    claude: 'claude-opus-5-5',
+    claude: '["claude-opus-5-5","claude-sonnet-5-5"]',
     cursor: 'claude-sonnet-5-5',
   })
 
+  const claude = screen.getByRole('combobox', {
+    name: 'Claude Code default enabled models',
+  })
+  const claudeItem = within(
+    claude.closest('[data-slot="form-item"]') as HTMLElement
+  )
+  expect(claudeItem.getByText('claude-opus-5-5')).toBeVisible()
+  expect(claudeItem.getByText('claude-sonnet-5-5')).toBeVisible()
   expect(
-    screen.getByRole('combobox', { name: 'Claude Code default model' })
-  ).toHaveValue('claude-opus-5-5')
-  expect(
-    screen.getByRole('combobox', { name: 'Codex default model' })
+    screen.getByRole('combobox', { name: 'Codex default enabled models' })
   ).toHaveValue('')
   expect(screen.getByText('Additional Agents')).toBeVisible()
+  const cursor = screen.getByRole('combobox', {
+    name: 'Cursor default enabled models',
+  })
   expect(
-    screen.getByRole('combobox', { name: 'Cursor default model' })
-  ).toHaveValue('claude-sonnet-5-5')
+    within(cursor.closest('[data-slot="form-item"]') as HTMLElement).getByText(
+      'claude-sonnet-5-5'
+    )
+  ).toBeVisible()
 })
 
 test('saves changed agents and clears removed defaults', async () => {
   const user = userEvent.setup()
   renderSettings({
-    claude: 'claude-opus-5-5',
-    codex: 'gpt-6.3-astra',
+    claude: '["claude-opus-5-5","claude-sonnet-5-5"]',
+    codex: '["gpt-6.3-astra","gpt-6.3-luna"]',
   })
 
   const claude = screen.getByRole('combobox', {
-    name: 'Claude Code default model',
+    name: 'Claude Code default enabled models',
   })
-  await user.clear(claude)
-  await user.type(claude, 'claude-sonnet-5-5')
+  await user.click(claude)
+  await user.type(claude, 'claude-haiku-5-5')
+  await user.keyboard('{Enter}')
   await user.click(
-    screen.getByRole('button', { name: 'Clear Codex default model' })
+    screen.getByRole('button', {
+      name: 'Clear Codex default enabled models',
+    })
   )
   await user.click(screen.getByRole('button', { name: 'Save Changes' }))
 
   await waitFor(() => expect(api.put).toHaveBeenCalledTimes(2))
   expect(api.put).toHaveBeenNthCalledWith(1, '/api/option/', {
     key: 'claude',
-    value: 'claude-sonnet-5-5',
+    value: '["claude-opus-5-5","claude-sonnet-5-5","claude-haiku-5-5"]',
   })
   expect(api.put).toHaveBeenNthCalledWith(2, '/api/option/', {
     key: 'codex',
-    value: '',
+    value: '[]',
   })
 })
 
@@ -128,15 +141,39 @@ test('adds another canonical agent and accepts a custom model ID', async () => {
   await user.click(screen.getByRole('button', { name: 'Add agent' }))
 
   const model = screen.getByRole('combobox', {
-    name: 'Cursor default model',
+    name: 'Cursor default enabled models',
   })
   await user.type(model, 'cursor-custom-model')
+  await user.keyboard('{Enter}')
   await user.click(screen.getByRole('button', { name: 'Save Changes' }))
 
   await waitFor(() =>
     expect(api.put).toHaveBeenCalledWith('/api/option/', {
       key: 'cursor',
-      value: 'cursor-custom-model',
+      value: '["cursor-custom-model"]',
     })
   )
+})
+
+test('normalizes legacy single values and removes duplicate model IDs', () => {
+  renderSettings({
+    claude: 'claude-opus-5-5',
+    codex: '["gpt-6.3-astra","gpt-6.3-astra"," "]',
+  })
+
+  const claude = screen.getByRole('combobox', {
+    name: 'Claude Code default enabled models',
+  })
+  const codex = screen.getByRole('combobox', {
+    name: 'Codex default enabled models',
+  })
+  const claudeItem = within(
+    claude.closest('[data-slot="form-item"]') as HTMLElement
+  )
+  const codexItem = within(
+    codex.closest('[data-slot="form-item"]') as HTMLElement
+  )
+
+  expect(claudeItem.getAllByText('claude-opus-5-5')).toHaveLength(1)
+  expect(codexItem.getAllByText('gpt-6.3-astra')).toHaveLength(1)
 })

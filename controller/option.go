@@ -201,9 +201,9 @@ func UpdateOption(c *gin.Context) {
 	default:
 		option.Value = fmt.Sprintf("%v", option.Value)
 	}
-	if canonicalKey, modelName, ok := model.NormalizeMagpieAgentDefaultOption(option.Key, option.Value.(string)); ok {
+	if canonicalKey, modelList, ok := model.NormalizeMagpieAgentDefaultOption(option.Key, option.Value.(string)); ok {
 		option.Key = canonicalKey
-		option.Value = modelName
+		option.Value = modelList
 	}
 	switch option.Key {
 	case "QuotaForInviter", "QuotaForInvitee":
