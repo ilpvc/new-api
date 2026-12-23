@@ -65,13 +65,11 @@ export function SystemBrand(props: SystemBrandProps) {
           'focus-visible:ring-ring/40 focus-visible:ring-2'
         )}
       >
-        <div className='border-border bg-card flex size-9 shrink-0 items-center justify-center rounded-none border p-1.5'>
-          <img
-            src={logo}
-            alt={t('Logo')}
-            className='size-6 rounded-none object-contain'
-          />
-        </div>
+        <img
+          src={logo}
+          alt={t('Logo')}
+          className='size-8 shrink-0 object-contain sm:size-9'
+        />
         <span className='text-foreground max-w-[12rem] truncate text-base font-semibold max-[359px]:hidden'>
           {name}
         </span>

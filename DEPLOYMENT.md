@@ -1,5 +1,7 @@
 # 发布部署规范
 
+生产域名解析到 SSH 主机 `hk`（使用 `ssh hk` 连接），`hk` 仅负责将流量转发到 `jp`。应用、数据库及其他生产服务运行在 `jp`。
+
 未来发布只部署到 SSH 主机 `jp`（使用 `ssh jp` 连接）。部署前必须核实服务配置、运行架构、路径、代理、数据库和可用空间，并据此调整下列命令。发布时不备份数据库，但应保留程序和静态文件的回滚备份。部署不得覆盖配置、数据或日志目录。
 
 `jp` 使用 systemd 运行 `/opt/newapi/bin/new-api`，工作目录为 `/opt/newapi/data`，日志位于 `/opt/newapi/logs`，配置和密钥保存在 `/opt/newapi/.env`。Caddy 为 `ai.ajamgo.com` 提供 `/opt/newapi/web` 静态文件，并将 API 请求转发到 `127.0.0.1:3003`。业务库 `new_api` 和日志库 `new_api_logs` 使用本机 PostgreSQL；Redis 和数据库是独立服务。

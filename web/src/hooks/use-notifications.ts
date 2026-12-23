@@ -64,7 +64,13 @@ function getAnnouncementKey(item: Record<string, unknown>): string {
  * Provides unread counts and read status management
  */
 export function useNotifications() {
-  const [popoverOpen, setPopoverOpen] = useState(false)
+  const [popoverOpen, setPopoverOpen] = useState(() => {
+    try {
+      return localStorage.getItem('welcome-announcement-accepted') !== 'true'
+    } catch {
+      return true
+    }
+  })
   const [activeTab, setActiveTab] = useState<'notice' | 'announcements'>(
     'notice'
   )

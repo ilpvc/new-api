@@ -48,6 +48,7 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 - `main` is reserved for synchronizing commits from the upstream fork project; do not commit project-specific changes to it.
 - Commit project-specific changes to `newapi`, the primary branch for development and future releases. Incorporate upstream updates from `main` into `newapi`.
+- Production domains resolve to the SSH host `hk` (`ssh hk`), which only forwards traffic to `jp`. The application, databases, and other production services run on `jp`.
 - Deploy future releases only to the SSH host `jp` (`ssh jp`), following `DEPLOYMENT.md` and verifying the target environment before deployment.
 
 ### Production data access

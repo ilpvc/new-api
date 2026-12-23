@@ -170,7 +170,11 @@ describe('user settings saves across profile and security', () => {
         success: true,
         data: {
           ...profile,
-          setting: JSON.stringify({ ...settings, record_ip_log: false }),
+          setting: JSON.stringify({
+            ...settings,
+            record_ip_log: false,
+            accept_unset_model_ratio_model: false,
+          }),
         },
       },
     })
@@ -188,6 +192,10 @@ describe('user settings saves across profile and security', () => {
     expect(
       screen.queryByRole('switch', { name: 'Record IP Address' })
     ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('switch', { name: 'Accept Unpriced Models' })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Preferences')).not.toBeInTheDocument()
     fireEvent.change(
       screen.getByRole('spinbutton', { name: 'Reminder threshold (USD)' }),
       { target: { value: '0.0054' } }
@@ -198,6 +206,7 @@ describe('user settings saves across profile and security', () => {
       ...settings,
       quota_warning_threshold: 2700,
       record_ip_log: false,
+      accept_unset_model_ratio_model: false,
     })
   })
 })

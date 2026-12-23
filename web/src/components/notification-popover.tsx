@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
 import { Bell, Megaphone, ShieldAlert } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { RichContent } from '@/components/rich-content'
@@ -179,7 +180,7 @@ function EmptyState({
 /**
  * Notice tab content
  */
-function NoticeContent({
+export function NoticeContent({
   notice,
   loading,
   t,
@@ -211,10 +212,25 @@ function NoticeContent({
   )
 }
 
+export function UsageNotice() {
+  const { t } = useTranslation()
+  return (
+    <Alert role='note' variant='destructive'>
+      <ShieldAlert aria-hidden='true' />
+      <AlertTitle>{t('Usage notice')}</AlertTitle>
+      <AlertDescription>
+        {t(
+          'Illegal use is strictly prohibited. Users must ensure their requests are lawful. Violations will result in account suspension. All pornography and violence are prohibited. This service is intended for users outside mainland China; please ensure that your use complies with local laws.'
+        )}
+      </AlertDescription>
+    </Alert>
+  )
+}
+
 /**
  * Announcements tab content
  */
-function AnnouncementsContent({
+export function AnnouncementsContent({
   announcements,
   loading,
   t,
@@ -303,6 +319,24 @@ export function NotificationPopover({
   className,
 }: NotificationPopoverProps) {
   const { t } = useTranslation()
+  const [seconds, setSeconds] = useState(3)
+  const [agreed, setAgreed] = useState(() => {
+    try {
+      return localStorage.getItem('welcome-announcement-accepted') === 'true'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    if (!open || agreed || seconds === 0) return
+    const timer = window.setTimeout(
+      () => setSeconds((value) => value - 1),
+      1000
+    )
+    return () => window.clearTimeout(timer)
+  }, [open, agreed, seconds])
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
@@ -338,15 +372,27 @@ export function NotificationPopover({
           </p>
         </PopoverHeader>
 
-        <Alert role='note'>
-          <ShieldAlert aria-hidden='true' />
-          <AlertTitle>{t('Usage notice')}</AlertTitle>
-          <AlertDescription>
-            {t(
-              'Illegal use is strictly prohibited. Users must ensure their requests are lawful. Violations will result in account suspension. All pornography and violence are prohibited. This service is intended for users outside mainland China; please ensure that your use complies with local laws.'
-            )}
-          </AlertDescription>
-        </Alert>
+        <UsageNotice />
+        {!agreed && (
+          <div className='flex justify-end'>
+            <Button
+              size='sm'
+              disabled={seconds > 0}
+              onClick={() => {
+                try {
+                  localStorage.setItem('welcome-announcement-accepted', 'true')
+                } catch {
+                  // Keep the confirmation for this visit if storage is unavailable.
+                }
+                setAgreed(true)
+              }}
+            >
+              {seconds > 0
+                ? t('Agree ({{seconds}}s)', { seconds })
+                : t('Agree')}
+            </Button>
+          </div>
+        )}
 
         <Tabs
           value={activeTab}

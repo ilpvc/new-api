@@ -290,7 +290,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               aria-label={t('Go to home')}
               className='group inline-flex min-h-10 min-w-0 items-center gap-2 sm:gap-2.5'
             >
-              <span className='flex size-10 shrink-0 items-center justify-center overflow-hidden sm:size-12'>
+              <span className='flex size-8 shrink-0 items-center justify-center overflow-hidden sm:size-9'>
                 {logoContent}
               </span>
               <span className='text-foreground max-w-[5.5rem] truncate text-sm leading-none font-semibold sm:max-w-[14rem] sm:text-base'>
@@ -323,23 +323,23 @@ export function PublicHeader(props: PublicHeaderProps) {
               </nav>
             )}
 
-            {(showLanguageSwitcher || showThemeSwitch || showNotifications) && (
+            {(showLanguageSwitcher || showThemeSwitch) && (
               <div className='hidden items-center gap-0.5 lg:flex'>
                 {showLanguageSwitcher && <LanguageSwitcher />}
                 {showThemeSwitch && <ThemeSwitch />}
-                {showNotifications && !mobileOpen && (
-                  <NotificationPopover
-                    open={notifications.popoverOpen}
-                    onOpenChange={notifications.setPopoverOpen}
-                    unreadCount={notifications.unreadCount}
-                    activeTab={notifications.activeTab}
-                    onTabChange={notifications.setActiveTab}
-                    notice={notifications.notice}
-                    announcements={notifications.announcements}
-                    loading={notifications.loading}
-                  />
-                )}
               </div>
+            )}
+            {showNotifications && (
+              <NotificationPopover
+                open={notifications.popoverOpen}
+                onOpenChange={notifications.setPopoverOpen}
+                unreadCount={notifications.unreadCount}
+                activeTab={notifications.activeTab}
+                onTabChange={notifications.setActiveTab}
+                notice={notifications.notice}
+                announcements={notifications.announcements}
+                loading={notifications.loading}
+              />
             )}
 
             {showAuthButtons && authContent}
@@ -385,18 +385,6 @@ export function PublicHeader(props: PublicHeaderProps) {
           <div className='border-border mt-auto flex flex-wrap items-center gap-2 border-t px-4 py-4'>
             {showLanguageSwitcher && <LanguageSwitcher />}
             {showThemeSwitch && <ThemeSwitch />}
-            {showNotifications && mobileOpen && (
-              <NotificationPopover
-                open={notifications.popoverOpen}
-                onOpenChange={notifications.setPopoverOpen}
-                unreadCount={notifications.unreadCount}
-                activeTab={notifications.activeTab}
-                onTabChange={notifications.setActiveTab}
-                notice={notifications.notice}
-                announcements={notifications.announcements}
-                loading={notifications.loading}
-              />
-            )}
           </div>
         </div>
       </div>

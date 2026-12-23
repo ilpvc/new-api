@@ -1,13 +1,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 
 import { AppHeader } from '../app-header'
 import { PublicHeader } from '../public-header'
+
+beforeEach(() => localStorage.setItem('welcome-announcement-accepted', 'true'))
+afterEach(() => {
+  localStorage.clear()
+  vi.useRealTimers()
+})
 
 vi.mock('@tanstack/react-router', () => ({
   Link: (props: { to: string; children?: React.ReactNode }) => (
@@ -59,12 +65,30 @@ function renderPublicHeader(
 }
 
 describe('PublicHeader notifications', () => {
-  test('shows a larger unframed site logo in the home link', () => {
+  test('automatically opens until the visitor confirms the notice', () => {
+    localStorage.clear()
+    vi.useFakeTimers()
+    const view = renderPublicHeader()
+    expect(screen.getByRole('note')).toHaveTextContent('Usage notice')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    view.unmount()
+    const reopened = renderPublicHeader()
+    expect(screen.getByRole('note')).toBeInTheDocument()
+    act(() => vi.advanceTimersByTime(1000))
+    act(() => vi.advanceTimersByTime(1000))
+    act(() => vi.advanceTimersByTime(1000))
+    fireEvent.click(screen.getByRole('button', { name: 'Agree' }))
+    reopened.unmount()
+    renderPublicHeader()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  test('shows a compact unframed site logo in the home link', () => {
     renderPublicHeader()
 
     const logo = screen.getByRole('img', { name: 'logo' })
     expect(logo).toHaveAttribute('src', '/logo.png')
-    expect(logo.parentElement).toHaveClass('size-10', 'sm:size-12')
+    expect(logo.parentElement).toHaveClass('size-8', 'sm:size-9')
     expect(logo.parentElement).not.toHaveClass('border', 'p-1.5')
   })
 
@@ -145,6 +169,28 @@ describe('PublicHeader notifications', () => {
 })
 
 describe('AppHeader notifications', () => {
+  test('shows a compact unframed site logo in the console header', () => {
+    const client = new QueryClient()
+    client.setQueryData(STATUS_QUERY_KEY, {})
+
+    render(
+      <QueryClientProvider client={client}>
+        <SidebarProvider>
+          <AppHeader
+            showTopNav={false}
+            showSearch={false}
+            showConfigDrawer={false}
+            showProfileDropdown={false}
+          />
+        </SidebarProvider>
+      </QueryClientProvider>
+    )
+
+    const logo = screen.getByRole('img', { name: 'Logo' })
+    expect(logo).toHaveClass('size-8', 'sm:size-9')
+    expect(logo.parentElement).not.toHaveClass('border', 'p-1.5')
+  })
+
   test('opens the notification popover from the console header', async () => {
     const user = userEvent.setup()
     const client = new QueryClient({
