@@ -1,10 +1,12 @@
 # 发布部署规范
 
-生产域名解析到 SSH 主机 `hk`（使用 `ssh hk` 连接），`hk` 仅负责将流量转发到 `jp`。应用、数据库及其他生产服务运行在 `jp`。
+生产域名解析到 SSH 主机 `hk`（使用 `ssh hk` 连接）。`new-api` 服务及其 PostgreSQL、Redis 和 Caddy 运行在 `hk`；其他生产服务仍可能位于 `jp`。
 
-未来发布只部署到 SSH 主机 `jp`（使用 `ssh jp` 连接）。部署前必须核实服务配置、运行架构、路径、代理、数据库和可用空间，并据此调整下列命令。发布时不备份数据库，但应保留程序和静态文件的回滚备份。部署不得覆盖配置、数据或日志目录。
+未来 `new-api` 发布只部署到 SSH 主机 `hk`（使用 `ssh hk` 连接）。部署前必须核实服务配置、运行架构、路径、代理、数据库和可用空间，并据此调整下列命令。发布时不备份数据库，但应保留程序和静态文件的回滚备份。部署不得覆盖配置、数据或日志目录。
 
-`jp` 使用 systemd 运行 `/opt/newapi/bin/new-api`，工作目录为 `/opt/newapi/data`，日志位于 `/opt/newapi/logs`，配置和密钥保存在 `/opt/newapi/.env`。Caddy 为 `ai.ajamgo.com` 提供 `/opt/newapi/web` 静态文件，并将 API 请求转发到 `127.0.0.1:3003`。业务库 `new_api` 和日志库 `new_api_logs` 使用本机 PostgreSQL；Redis 和数据库是独立服务。
+`hk` 使用 systemd 运行 `/opt/newapi/bin/new-api`，工作目录为 `/opt/newapi/data`，日志位于 `/opt/newapi/logs`，配置和密钥保存在 `/opt/newapi/.env`。Caddy 为 `ai.ajamgo.com` 提供 `/opt/newapi/web` 静态文件，并将 API 请求转发到 `127.0.0.1:3003`。业务库 `new_api` 和日志库 `new_api_logs` 使用本机 PostgreSQL；Redis 和数据库是独立服务。
+
+`/magpie/authorize` 由 Caddy 直接提供静态页面，Caddy 必须为该路径设置 `Cache-Control: no-store` 和 `Referrer-Policy: no-referrer`。修改 Caddy 配置后先用 `caddy validate` 验证，再重载服务。
 
 ## 构建与上传
 
@@ -17,14 +19,14 @@ GOWORK=off GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build \
   -ldflags "-s -w -X github.com/QuantumNous/new-api/common.Version=$REV" \
   -o /tmp/new-api-"$REV" .
 tar -czf /tmp/new-api-web-"$REV".tar.gz -C web/dist .
-scp /tmp/new-api-"$REV" /tmp/new-api-web-"$REV".tar.gz jp:/tmp/
+scp /tmp/new-api-"$REV" /tmp/new-api-web-"$REV".tar.gz hk:/tmp/
 ```
 
 前端既嵌入程序，也由 Caddy 直接提供；每次必须同步更新二者。确认目标主机的服务配置、数据库位置和可用空间仍与上述一致，再执行切换。
 
 ## 备份与切换
 
-安排短暂服务中断，在确认 `jp` 的实际环境与以下命令相符或完成相应调整后，以 root 执行，将 `REV` 设为刚构建的短哈希。先停止服务再备份和切换程序及静态文件；备份目录仅允许 root 访问。
+安排短暂服务中断，在确认 `hk` 的实际环境与以下命令相符或完成相应调整后，以 root 执行，将 `REV` 设为刚构建的短哈希。先停止服务再备份和切换程序及静态文件；备份目录仅允许 root 访问。
 
 ```sh
 REV=填入提交短哈希

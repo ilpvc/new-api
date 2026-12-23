@@ -48,12 +48,12 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 - `main` is reserved for synchronizing commits from the upstream fork project; do not commit project-specific changes to it.
 - Commit project-specific changes to `newapi`, the primary branch for development and future releases. Incorporate upstream updates from `main` into `newapi`.
-- Production domains resolve to the SSH host `hk` (`ssh hk`), which only forwards traffic to `jp`. The application, databases, and other production services run on `jp`.
-- Deploy future releases only to the SSH host `jp` (`ssh jp`), following `DEPLOYMENT.md` and verifying the target environment before deployment.
+- Production domains resolve to the SSH host `hk` (`ssh hk`). The `new-api` service and its PostgreSQL, Redis, and Caddy run on `hk`; other production services may remain on `jp`.
+- Deploy future `new-api` releases only to the SSH host `hk` (`ssh hk`), following `DEPLOYMENT.md` and verifying the target environment before deployment.
 
 ### Production data access
 
-When a task requires production data, read-only queries are authorized. Connect with `ssh jp`, then run the appropriate command on the server using the `newapi_readonly` account.
+When a task requires `new-api` production data, read-only queries are authorized. Connect with `ssh hk`, then run the appropriate command on the server using the `newapi_readonly` account.
 
 - Application data: `psql -h 127.0.0.1 -p 5432 -U newapi_readonly -d new_api`
 - Logs: `psql -h 127.0.0.1 -p 5432 -U newapi_readonly -d new_api_logs`
