@@ -1,5 +1,10 @@
 {
   "translation": {
+    "Authorize Magpie": "Authorize Magpie",
+    "Allow this Magpie installation to use your Ajam account quota for model requests.": "Allow this Magpie installation to use your Ajam account quota for model requests.",
+    "Confirm that this code matches the one shown in Magpie.": "Confirm that this code matches the one shown in Magpie.",
+    "Authorization complete. You can return to Magpie.": "Authorization complete. You can return to Magpie.",
+    "You can revoke this access in API keys.": "You can revoke this access in API keys.",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

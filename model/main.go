@@ -346,6 +346,7 @@ func migrateDB() error {
 		&User{},
 		&UserSession{},
 		&AuthFlow{},
+		&MagpieDeviceGrant{},
 		&ExternalIdentityClaim{},
 		&PasskeyCredential{},
 		&Option{},

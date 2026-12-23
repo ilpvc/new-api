@@ -1048,6 +1048,7 @@ func deleteUserAuthenticationData(tx *gorm.DB, userId int) error {
 		&TwoFA{},
 		&UserSession{},
 		&AuthFlow{},
+		&MagpieDeviceGrant{},
 		&PasskeyCredential{},
 		&Token{},
 	} {

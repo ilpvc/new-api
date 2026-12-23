@@ -1,0 +1,86 @@
+package model
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/QuantumNous/new-api/common"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestMagpieDeviceAuthorizationLifecycle(t *testing.T) {
+	truncateTables(t)
+	require.NoError(t, DB.AutoMigrate(&MagpieDeviceGrant{}))
+	t.Cleanup(func() { DB.Exec("DELETE FROM magpie_device_grants") })
+	createUserSessionTestUser(t, 401, 1)
+	session := UserSession{SID: "magpie-test-session", UserID: 401, Version: 1, UserAuthVersion: 1, Status: UserSessionStatusActive, RefreshHash: "hash", ExpiresAt: time.Now().Add(time.Hour).Unix()}
+	require.NoError(t, DB.Create(&session).Error)
+	identity := AuthSessionIdentity{UserID: 401, SessionID: session.SID, UserAuthVersion: 1, SessionVersion: 1}
+	deviceCode, userCode, err := CreateMagpieDeviceFlow()
+	require.NoError(t, err)
+	assert.Len(t, deviceCode, 43)
+	assert.Len(t, userCode, 12)
+	_, err = PollMagpieDevice(deviceCode)
+	assert.ErrorIs(t, err, ErrMagpiePending)
+	_, err = PollMagpieDevice(deviceCode)
+	assert.ErrorIs(t, err, ErrMagpieSlowDown)
+	require.NoError(t, ApproveMagpieDevice(userCode, identity))
+	assert.ErrorIs(t, ApproveMagpieDevice(userCode, identity), ErrAuthFlowInvalid)
+	flow, err := GetAuthFlow(deviceCode, AuthFlowMatch{Purpose: MagpieDevicePurpose})
+	require.NoError(t, err)
+	var payload magpieDevicePayload
+	require.NoError(t, common.UnmarshalJsonStr(flow.Payload, &payload))
+	payload.LastPoll = 0
+	encoded, err := common.Marshal(payload)
+	require.NoError(t, err)
+	changed, err := UpdateAuthFlowPayload(deviceCode, AuthFlowMatch{Purpose: MagpieDevicePurpose}, flow.Payload, string(encoded))
+	require.NoError(t, err)
+	require.True(t, changed)
+	key, err := PollMagpieDevice(deviceCode)
+	require.NoError(t, err)
+	assert.True(t, strings.HasPrefix(key, "sk-"))
+	_, err = PollMagpieDevice(deviceCode)
+	assert.ErrorIs(t, err, ErrAuthFlowConsumed)
+	token, err := GetTokenByKey(strings.TrimPrefix(key, "sk-"), false)
+	require.NoError(t, err)
+	assert.Equal(t, 401, token.UserId)
+	assert.True(t, token.UnlimitedQuota)
+	var grant MagpieDeviceGrant
+	require.NoError(t, DB.First(&grant, "token_id = ?", token.Id).Error)
+	require.NoError(t, RevokeMagpieDevice(token.UserId, token.Id, token.Key))
+	assert.Error(t, DB.First(&grant, "token_id = ?", token.Id).Error)
+	_, err = GetTokenByKey(token.Key, false)
+	assert.Error(t, err)
+}
+
+func TestMagpieDeviceExpiredAndRevokedSession(t *testing.T) {
+	truncateTables(t)
+	require.NoError(t, DB.AutoMigrate(&MagpieDeviceGrant{}))
+	createUserSessionTestUser(t, 402, 1)
+	session := UserSession{SID: "magpie-expired-session", UserID: 402, Version: 1, UserAuthVersion: 1, Status: UserSessionStatusActive, RefreshHash: "hash", ExpiresAt: time.Now().Add(time.Hour).Unix()}
+	require.NoError(t, DB.Create(&session).Error)
+	identity := AuthSessionIdentity{UserID: 402, SessionID: session.SID, UserAuthVersion: 1, SessionVersion: 1}
+	deviceCode, userCode, err := CreateMagpieDeviceFlow()
+	require.NoError(t, err)
+	require.NoError(t, ApproveMagpieDevice(userCode, identity))
+	require.NoError(t, DB.Model(&UserSession{}).Where("sid = ?", session.SID).Update("status", UserSessionStatusRevoked).Error)
+	_, err = PollMagpieDevice(deviceCode)
+	assert.ErrorIs(t, err, ErrUserSessionInactive)
+	flow, err := GetAuthFlow(deviceCode, AuthFlowMatch{Purpose: MagpieDevicePurpose})
+	require.NoError(t, err)
+	require.NoError(t, DB.Model(&AuthFlow{}).Where("id = ?", flow.Id).Update("expires_at", time.Now().Add(-time.Second)).Error)
+	_, err = PollMagpieDevice(deviceCode)
+	assert.ErrorIs(t, err, ErrAuthFlowExpired)
+}
+
+func TestMagpieDeviceCannotRevokeOtherTokens(t *testing.T) {
+	truncateTables(t)
+	createUserSessionTestUser(t, 403, 1)
+	token := Token{UserId: 403, Name: "normal", Key: "normal-key", Status: common.TokenStatusEnabled, UnlimitedQuota: true, ExpiredTime: -1}
+	require.NoError(t, DB.Create(&token).Error)
+	assert.ErrorIs(t, RevokeMagpieDevice(token.UserId, token.Id, token.Key), ErrAuthFlowInvalid)
+	_, err := GetTokenByKey(token.Key, false)
+	assert.NoError(t, err)
+}

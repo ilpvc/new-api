@@ -57,6 +57,9 @@ var accessTokenExemptRoutes = []string{
 	// Browser session cookie endpoints.
 	"POST /api/user/auth/refresh",
 	"POST /api/user/auth/logout",
+	"POST /api/magpie/device/code",
+	"POST /api/magpie/device/token",
+	"POST /api/magpie/device/revoke",
 
 	// Payment callbacks.
 	"POST /api/stripe/webhook",

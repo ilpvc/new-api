@@ -1,5 +1,10 @@
 {
   "translation": {
+    "Authorize Magpie": "授权 Magpie",
+    "Allow this Magpie installation to use your Ajam account quota for model requests.": "允许此 Magpie 使用您的 Ajam 账户额度调用模型。",
+    "Confirm that this code matches the one shown in Magpie.": "请确认此代码与 Magpie 中显示的代码一致。",
+    "Authorization complete. You can return to Magpie.": "授权完成，您可以返回 Magpie。",
+    "You can revoke this access in API keys.": "您可以在 API 令牌中撤销此授权。",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

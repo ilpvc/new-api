@@ -210,6 +210,14 @@ func CriticalRateLimit() func(c *gin.Context) {
 	return defNext
 }
 
+func MagpieDevicePollRateLimit() func(c *gin.Context) {
+	return rateLimitFactory(120, 60, "magpie-device-poll")
+}
+
+func MagpieDeviceCodeRateLimit() func(c *gin.Context) {
+	return rateLimitFactory(20, 60, "magpie-device-code")
+}
+
 func UserCriticalRateLimit(scope string) func(c *gin.Context) {
 	if !common.CriticalRateLimitEnable {
 		return defNext

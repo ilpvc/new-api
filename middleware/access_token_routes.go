@@ -71,6 +71,7 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"GET /api/user/access_tokens/catalog":          accessTokenSessionRule,
 	"GET /api/user/access_tokens/scopes":           accessTokenSessionRule,
 	"POST /api/user/access_tokens":                 accessTokenSessionRule,
+	"POST /api/magpie/device/approve":              accessTokenSessionRule,
 	"PATCH /api/user/access_tokens/:id":            accessTokenSessionRule,
 	"DELETE /api/user/access_tokens/:id":           accessTokenSessionRule,
 	"DELETE /api/user/access_tokens/legacy":        accessTokenSessionRule,

@@ -35,6 +35,8 @@ func TestSetUpLoggerMasksQueryCredentials(t *testing.T) {
 		{"/api/verification?turnstile=private-code", "/api/verification?turnstile=%2A%2A%2Amasked%2A%2A%2A"},
 		{"/v1/models", "/v1/models"},
 		{"/%61pi/oauth/test?code=secret&state=secret", "/api/oauth/test"},
+		{"/magpie/authorize?user_code=secret", "/magpie/authorize"},
+		{"/sign-in?redirect=%2Fmagpie%2Fauthorize%3Fuser_code%3Dsecret", "/sign-in"},
 	} {
 		t.Run(tc.target, func(t *testing.T) {
 			var output bytes.Buffer
