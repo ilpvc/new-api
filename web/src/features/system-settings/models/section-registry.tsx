@@ -19,10 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 import { IoNetDeploymentSettingsSection } from '../integrations/ionet-deployment-settings-section'
 import type { ModelSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
+import { AjampieDefaultModelsSection } from './ajampie-default-models-section'
 import { ClaudeSettingsCard } from './claude-settings-card'
 import { GeminiSettingsCard } from './gemini-settings-card'
 import { GlobalSettingsCard } from './global-settings-card'
 import { GrokSettingsCard } from './grok-settings-card'
+import { MAGPIE_AGENT_IDS } from './magpie-agent-defaults'
 
 function formatJsonForEditor(value: string, fallback: string) {
   const raw = (value ?? '').toString().trim()
@@ -32,6 +34,16 @@ function formatJsonForEditor(value: string, fallback: string) {
   } catch {
     return fallback
   }
+}
+
+function magpieAgentDefaultValues(settings: ModelSettings) {
+  const source = settings as Record<string, unknown>
+  return Object.fromEntries(
+    MAGPIE_AGENT_IDS.map((agent) => [
+      agent,
+      typeof source[agent] === 'string' ? source[agent] : '',
+    ])
+  )
 }
 
 const MODELS_SECTIONS = [
@@ -117,6 +129,16 @@ const MODELS_SECTIONS = [
           'grok.violation_deduction_amount':
             settings['grok.violation_deduction_amount'] ?? 0.05,
         }}
+      />
+    ),
+  },
+
+  {
+    id: 'ajampie',
+    titleKey: 'Ajampie Default Models',
+    build: (settings: ModelSettings) => (
+      <AjampieDefaultModelsSection
+        defaultValues={magpieAgentDefaultValues(settings)}
       />
     ),
   },

@@ -98,3 +98,7 @@ func RevokeMagpieDevice(c *gin.Context) {
 	recordUserSecurityAudit(c, c.GetInt("id"), "magpie.device.revoke", map[string]any{"token_id": c.GetInt("token_id")})
 	c.JSON(http.StatusOK, gin.H{"success": true})
 }
+
+func GetMagpieAgentDefaults(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{"agents": model.MagpieAgentDefaults()})
+}

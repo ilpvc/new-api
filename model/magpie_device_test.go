@@ -84,3 +84,37 @@ func TestMagpieDeviceCannotRevokeOtherTokens(t *testing.T) {
 	_, err := GetTokenByKey(token.Key, false)
 	assert.NoError(t, err)
 }
+
+func TestMagpieAgentDefaultOptionsNormalizeAndRead(t *testing.T) {
+	require.NoError(t, DB.AutoMigrate(&Option{}))
+	t.Cleanup(func() {
+		DB.Where("`key` IN ?", []string{"claude", "codex", "kimi"}).Delete(&Option{})
+	})
+
+	common.OptionMapRWMutex.Lock()
+	oldOptions := common.OptionMap
+	common.OptionMap = map[string]string{"UnrelatedSetting": "keep"}
+	common.OptionMapRWMutex.Unlock()
+	t.Cleanup(func() {
+		common.OptionMapRWMutex.Lock()
+		common.OptionMap = oldOptions
+		common.OptionMapRWMutex.Unlock()
+	})
+
+	require.NoError(t, UpdateOption(" Claude@wsl:Ubuntu ", " ajam/claude-opus-5-5[1m] "))
+	var saved Option
+	require.NoError(t, DB.First(&saved, "`key` = ?", "claude").Error)
+	assert.Equal(t, "claude-opus-5-5", saved.Value)
+	assert.Equal(t, map[string]string{"claude": "claude-opus-5-5"}, MagpieAgentDefaults())
+
+	require.NoError(t, UpdateOption("codex", "  "))
+	assert.NotContains(t, MagpieAgentDefaults(), "codex")
+
+	require.NoError(t, UpdateOptionsBulk(map[string]string{"KIMI#profile": " AJAM/kimi-k3 "}))
+	assert.Equal(t, map[string]string{
+		"claude": "claude-opus-5-5",
+		"kimi":   "kimi-k3",
+	}, MagpieAgentDefaults())
+	assert.Contains(t, MagpieAgentDefaultKeys(), "opencode")
+	assert.NotContains(t, MagpieAgentDefaults(), "UnrelatedSetting")
+}

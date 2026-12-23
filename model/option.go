@@ -289,6 +289,9 @@ func validateOptionValue(key string, value string) error {
 }
 
 func UpdateOption(key string, value string) error {
+	if canonicalKey, modelName, ok := NormalizeMagpieAgentDefaultOption(key, value); ok {
+		key, value = canonicalKey, modelName
+	}
 	if IsRequestPolicyOption(key) {
 		return UpdateRequestPolicyOptions(map[string]string{key: value})
 	}
@@ -327,6 +330,7 @@ func UpdateOptionsBulk(values map[string]string) error {
 	if len(values) == 0 {
 		return nil
 	}
+	values = normalizeMagpieAgentDefaultOptions(values)
 	for key := range values {
 		if IsPasskeyDomainOption(key) {
 			_, err := UpdatePasskeyDomainOptions(values, false, "")

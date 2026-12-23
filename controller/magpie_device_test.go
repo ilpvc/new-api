@@ -3,10 +3,13 @@ package controller
 import (
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -32,4 +35,30 @@ func TestMagpieDeviceApprovalRequiresBoundProof(t *testing.T) {
 	assert.Contains(t, response.Body.String(), `"success":true`)
 	response = securityEnrollmentRequest(http.MethodPost, "/api/magpie/device/approve", body, proof, identity, ApproveMagpieDevice)
 	assert.Equal(t, http.StatusForbidden, response.Code)
+}
+
+func TestGetMagpieAgentDefaultsReturnsOnlyConfiguredCanonicalAgents(t *testing.T) {
+	common.OptionMapRWMutex.Lock()
+	oldOptions := common.OptionMap
+	common.OptionMap = map[string]string{
+		"claude":    " ajam/claude-opus-5-5 ",
+		"codex":     " ",
+		"Unrelated": "value",
+	}
+	common.OptionMapRWMutex.Unlock()
+	t.Cleanup(func() {
+		common.OptionMapRWMutex.Lock()
+		common.OptionMap = oldOptions
+		common.OptionMapRWMutex.Unlock()
+	})
+
+	gin.SetMode(gin.TestMode)
+	recorder := httptest.NewRecorder()
+	context, _ := gin.CreateTestContext(recorder)
+	context.Request = httptest.NewRequest(http.MethodGet, "/api/magpie/agent-defaults", nil)
+
+	GetMagpieAgentDefaults(context)
+
+	require.Equal(t, http.StatusOK, recorder.Code)
+	assert.JSONEq(t, `{"agents":{"claude":"claude-opus-5-5"}}`, recorder.Body.String())
 }

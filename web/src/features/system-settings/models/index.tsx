@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { SettingsPage } from '../components/settings-page'
 import type { ModelSettings } from '../types'
+import { resolveModelSettings } from './magpie-agent-defaults'
 import {
   MODELS_DEFAULT_SECTION,
   getModelsSectionContent,
@@ -76,6 +77,7 @@ export function ModelSettings() {
       defaultSection={MODELS_DEFAULT_SECTION}
       getSectionContent={getModelsSectionContent}
       getSectionMeta={getModelsSectionMeta}
+      resolveSettings={resolveModelSettings}
     />
   )
 }
