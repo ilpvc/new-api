@@ -7,9 +7,7 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/system_setting"
 	"github.com/gin-gonic/gin"
 )
@@ -34,14 +32,6 @@ func ApproveMagpieDevice(c *gin.Context) {
 	}
 	if common.DecodeJson(c.Request.Body, &request) != nil || len(request.UserCode) != 12 {
 		c.JSON(http.StatusBadRequest, gin.H{"success": false, "code": "INVALID_DEVICE_CODE"})
-		return
-	}
-	context, err := common.Marshal(service.MagpieDeviceApproveContext{UserCode: request.UserCode})
-	if err != nil {
-		c.Status(http.StatusInternalServerError)
-		return
-	}
-	if middleware.RequireSecurityProof(c, service.VerificationOperation{Scope: service.VerificationScopeMagpieDeviceApprove, Context: context}) == nil {
 		return
 	}
 	if err := model.ApproveMagpieDevice(request.UserCode, identity); err != nil {

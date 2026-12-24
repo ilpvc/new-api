@@ -34,7 +34,6 @@ export type SecurityProofScope =
   | 'access_token.generate'
   | 'access_token.update'
   | 'access_token.revoke'
-  | 'magpie.device.approve'
   | 'account.binding.bind'
   | 'account.binding.unbind'
   | 'account.password.set'
@@ -52,7 +51,6 @@ export type SecurityProofScope =
 export type AdminUserManageAction = 'disable' | 'enable' | 'promote' | 'demote'
 
 export type VerificationOperation =
-  | { scope: 'magpie.device.approve'; context: { user_code: string } }
   | { scope: 'channel.key.read'; context: { channel_id: number } }
   | {
       scope: 'account.binding.bind'
@@ -99,7 +97,6 @@ export type VerificationOperation =
         | 'access_token.generate'
         | 'access_token.update'
         | 'access_token.revoke'
-        | 'magpie.device.approve'
         | `admin.user.${string}`
       >
       context?: Record<string, never>

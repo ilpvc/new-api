@@ -28,7 +28,7 @@ func SetApiRouter(router *gin.Engine) {
 		apiRouter.GET("/status", controller.GetStatus)
 		apiRouter.POST("/magpie/device/code", middleware.MagpieDeviceCodeRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.CreateMagpieDevice)
 		apiRouter.POST("/magpie/device/token", middleware.MagpieDevicePollRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.PollMagpieDevice)
-		apiRouter.POST("/magpie/device/approve", middleware.UserAuth(), middleware.UserCriticalRateLimit("magpie-device"), middleware.DisableCache(), controller.ApproveMagpieDevice)
+		apiRouter.POST("/magpie/device/approve", middleware.SessionCookieOriginGuard(), middleware.UserAuth(), middleware.UserCriticalRateLimit("magpie-device"), middleware.DisableCache(), controller.ApproveMagpieDevice)
 		apiRouter.POST("/magpie/device/revoke", middleware.TokenAuthReadOnly(), middleware.DisableCache(), controller.RevokeMagpieDevice)
 		apiRouter.GET("/magpie/agent-defaults", middleware.TokenAuthReadOnly(), middleware.DisableCache(), controller.GetMagpieAgentDefaults)
 		apiRouter.GET("/uptime/status", controller.GetUptimeKumaStatus)
